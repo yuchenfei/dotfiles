@@ -5,6 +5,7 @@
 }:
 {
   imports = [
+    ../../homeManagerModules/agents.nix
     ../../homeManagerModules/catppuccin.nix
     ../../homeManagerModules/cliPrograms/bat.nix
     ../../homeManagerModules/cliPrograms/curl.nix

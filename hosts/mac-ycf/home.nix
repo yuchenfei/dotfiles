@@ -10,6 +10,7 @@ let
 in
 {
   imports = [
+    ../../homeManagerModules/agents.nix
     ../../homeManagerModules/catppuccin.nix
     ../../homeManagerModules/cliPrograms/agenix.nix
     ../../homeManagerModules/cliPrograms/bat.nix
@@ -73,6 +74,7 @@ in
       "$HOME/.local/bin"
       "$HOME/.bun/bin"
       "/Applications/Obsidian.app/Contents/MacOS"
+      "/Applications/Magpie.app/Contents/MacOS"
     ];
     username = "${user}";
     homeDirectory = "/Users/${user}";

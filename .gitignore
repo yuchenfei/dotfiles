@@ -4,3 +4,4 @@ bin/
 result
 result-*
 *.log
+AGENTS.local.md

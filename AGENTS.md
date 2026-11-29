@@ -32,3 +32,13 @@ Build without activating unless explicitly asked to switch (run on matching plat
 - Never commit plaintext keys, tokens, or decrypted secrets; use the `secrets/` agenix workflow.
 - Avoid updating `flake.lock` or touching unrelated hosts/packages unless requested.
 - Commits follow Conventional Commits (e.g., `feat(nvim): ...`, `fix(home): ...`).
+
+## Local Overlay (`AGENTS.local.md`)
+
+`AGENTS.local.md` is git-ignored and loaded as a per-machine overlay on top of this file. Keep shared, repository-tracked conventions in `AGENTS.md`; use `AGENTS.local.md` only for machine-specific, non-Git context, and never store plaintext passwords, API keys, or tokens in it (reference agenix/Keychain or secret paths instead).
+
+Suggested sections:
+
+- **Local Services & Ports**: manually deployed services, loopback/LAN addresses and ports, service manager (`launchctl`, `brew services`, Docker, systemd), and config paths.
+- **Non-Nix Tools & Paths**: local tools or runtime paths managed outside Nix/Home Manager.
+- **Guardrails & Debugging Notes**: services that should not be restarted casually, host-specific quirks, or temporary debugging notes.
