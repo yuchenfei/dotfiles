@@ -10,8 +10,9 @@ let
   inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
 
   launchFish = ''
-    # Keep non-TTY shell probes (for example, desktop PATH detection) in the current shell.
-    if [[ -t 0 && -t 1 ]] && [[ $(ps -o command= -p "$PPID" | awk '{print $1}') != 'fish' ]]
+    # Agent launchers can run an interactive shell with -c inside a PTY.
+    if [[ $- == *i* && -t 0 && -t 1 && -z ''${ZSH_EXECUTION_STRING-} && -z ''${BASH_EXECUTION_STRING-} ]] &&
+       [[ $(ps -o command= -p "$PPID" | awk '{print $1}') != 'fish' ]]
     then
         exec fish -l
     fi
