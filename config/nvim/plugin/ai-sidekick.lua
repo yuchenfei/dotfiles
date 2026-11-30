@@ -15,6 +15,9 @@ local function load_sidekick()
   local hermes = 'hermes'
   local hermes_local = vim.fn.expand('~/.local/bin/hermes')
   if vim.fn.executable(hermes) == 0 and vim.fn.executable(hermes_local) == 1 then hermes = hermes_local end
+  local dst = 'dst'
+  local dst_bun = vim.fn.expand('~/.bun/bin/dst')
+  if vim.fn.executable(dst) == 0 and vim.fn.executable(dst_bun) == 1 then dst = dst_bun end
 
   require('sidekick').setup({
     nes = { enabled = false },
@@ -32,6 +35,10 @@ local function load_sidekick()
         hermes = {
           cmd = { hermes, '--tui' },
           url = 'https://hermes-agent.nousresearch.com/docs/',
+        },
+        dst = {
+          cmd = { dst },
+          url = 'https://github.com/ccch1mneyyy/dsh-TUI#readme',
         },
       },
     },
@@ -78,6 +85,12 @@ vim.keymap.set(
   '<leader>ah',
   function() load_sidekick().toggle({ name = 'hermes', focus = true }) end,
   { desc = 'Toggle Hermes' }
+)
+vim.keymap.set(
+  'n',
+  '<leader>aD',
+  function() load_sidekick().toggle({ name = 'dst', focus = true }) end,
+  { desc = 'Toggle dst' }
 )
 vim.keymap.set(
   { 'n', 'x' },
