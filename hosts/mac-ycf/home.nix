@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   user,
@@ -65,6 +66,7 @@ in
       # Development tools
       # clang  # This will cause cargo install errors
       gnumake
+      inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
     sessionVariables = {
       EDITOR = "nvim";

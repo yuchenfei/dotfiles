@@ -16,6 +16,13 @@
     agenix.url = "github:ryantm/agenix";
     catppuccin.url = "github:catppuccin/nix";
 
+    # Track master for newer Hermes launcher detection (#5068, unreleased in v0.9.5).
+    # Switch back to pkgs.herdr in hosts/mac-ycf/home.nix once nixpkgs ships a newer release.
+    herdr = {
+      url = "github:herdrdev/herdr/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Temporary workaround: nix-homebrew pins brew 7.0.11, which lacks
     # manifest_sha256 support required by newer homebrew-core formulae.
     # Remove this input and the package override in darwinModules/homebrew.nix
