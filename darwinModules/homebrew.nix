@@ -21,6 +21,8 @@
       "daipeihust/homebrew-tap" = inputs.im-select;
       "oven-sh/homebrew-bun" = inputs.bun;
       "thaw-app/homebrew-tap" = inputs.thaw-tap;
+      "k06a/homebrew-tap" = inputs.k06a-tap;
+      "dicklesworthstone/homebrew-tap" = inputs.dicklesworthstone-tap;
     };
     mutableTaps = false;
   };

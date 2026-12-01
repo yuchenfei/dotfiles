@@ -56,6 +56,14 @@
       url = "github:thaw-app/homebrew-tap";
       flake = false;
     };
+    k06a-tap = {
+      url = "github:k06a/homebrew-tap";
+      flake = false;
+    };
+    dicklesworthstone-tap = {
+      url = "github:Dicklesworthstone/homebrew-tap";
+      flake = false;
+    };
   };
 
   outputs =

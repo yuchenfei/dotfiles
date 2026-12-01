@@ -69,6 +69,22 @@
         "type": "github"
       }
     },
+    "dicklesworthstone-tap": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795832218,
+        "narHash": "sha256-/QtFexp1c40thdRHnQxjcR2Y2orR2k445jce/G2cAw0=",
+        "owner": "Dicklesworthstone",
+        "repo": "homebrew-tap",
+        "rev": "65bd93c3665448ba333e242b63c1e1fa439c5f1e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Dicklesworthstone",
+        "repo": "homebrew-tap",
+        "type": "github"
+      }
+    },
     "herdr": {
       "inputs": {
         "nixpkgs": [
@@ -193,6 +209,22 @@
         "type": "github"
       }
     },
+    "k06a-tap": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795909251,
+        "narHash": "sha256-9gBPMtWac7l0OqEXAwRsZlVwX39oUMxsX8z0Qyu4wo0=",
+        "owner": "k06a",
+        "repo": "homebrew-tap",
+        "rev": "5e898c4859b1c062e5085d63e001485155db2abe",
+        "type": "github"
+      },
+      "original": {
+        "owner": "k06a",
+        "repo": "homebrew-tap",
+        "type": "github"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -282,6 +314,7 @@
         "agenix": "agenix",
         "bun": "bun",
         "catppuccin": "catppuccin",
+        "dicklesworthstone-tap": "dicklesworthstone-tap",
         "herdr": "herdr",
         "home-manager": "home-manager",
         "homebrew-brew": "homebrew-brew",
@@ -289,6 +322,7 @@
         "homebrew-core": "homebrew-core",
         "homebrew-extras": "homebrew-extras",
         "im-select": "im-select",
+        "k06a-tap": "k06a-tap",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs_3",

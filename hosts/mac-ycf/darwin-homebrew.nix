@@ -13,6 +13,14 @@ _: {
         name = "daipeihust/tap/im-select";
         trusted = true;
       }
+      {
+        name = "k06a/tap/macpow";
+        trusted = true;
+      }
+      {
+        name = "dicklesworthstone/tap/cass";
+        trusted = true;
+      }
     ];
     casks = [
       "antigravity-cli"
