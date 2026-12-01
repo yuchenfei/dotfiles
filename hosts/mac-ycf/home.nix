@@ -66,6 +66,7 @@ in
       # Development tools
       # clang  # This will cause cargo install errors
       gnumake
+      rustup
       inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
     sessionVariables = {
@@ -75,6 +76,7 @@ in
     sessionPath = [
       "$HOME/.local/bin"
       "$HOME/.bun/bin"
+      "$HOME/.cargo/bin"
       "/Applications/Obsidian.app/Contents/MacOS"
       "/Applications/Magpie.app/Contents/MacOS"
     ];
