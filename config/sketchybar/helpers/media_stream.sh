@@ -1,4 +1,4 @@
-mkdir /tmp/cover
+mkdir -p /tmp/cover || exit 1
 rm -f /tmp/cover/cover-*
 index=0
 media-control stream |
@@ -15,7 +15,6 @@ media-control stream |
         artist=$(jq -r '.payload.artist' <<<"$line")
       fi
 
-      echo "identifier: $identifier, title: $title, artist: $artist"
       sketchybar --trigger media_stream_changed identifier="$identifier" title="$title" artist="$artist"
     fi
 

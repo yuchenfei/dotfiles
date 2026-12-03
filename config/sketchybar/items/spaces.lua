@@ -96,10 +96,31 @@ local space_window_observer = Sbar.add("item", {
   updates = true,
 })
 
+local next_space_warning = 0
 space_window_observer:subscribe("space_windows_change", function(env)
+  local info = type(env.INFO) == "table" and env.INFO or {}
+  local space_id = tonumber(info.space)
+  local space = spaces[space_id]
+  if not space or type(info.apps) ~= "table" then
+    local now = os.time()
+    if now >= next_space_warning then
+      next_space_warning = now + 60
+      local reason = space and "missing or invalid app list" or "no configured Space"
+      io.stderr:write(
+        os.date("%Y-%m-%dT%H:%M:%S%z", now),
+        " [sketchybar] skipped space_windows_change (space=",
+        tostring(space_id),
+        "): ",
+        reason,
+        "\n"
+      )
+    end
+    return
+  end
+
   local icon_line = ""
   local no_app = true
-  for app, _ in pairs(env.INFO.apps) do
+  for app, _ in pairs(info.apps) do
     no_app = false
     local lookup = app_icons[app]
     local icon = ((lookup == nil) and app_icons["Default"] or lookup)
@@ -110,7 +131,7 @@ space_window_observer:subscribe("space_windows_change", function(env)
     icon_line = " —"
   end
   Sbar.animate("tanh", 10, function()
-    spaces[env.INFO.space]:set({ label = icon_line })
+    space:set({ label = icon_line })
   end)
 end)
 
