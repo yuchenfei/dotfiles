@@ -90,8 +90,8 @@ yabai -m rule --add title="^(Open|打开)$" manage=off
 
 # GUI Apps
 yabai -m rule --add app="(Eudic|欧路词典)" manage=off sticky=on grid=10:10:1:1:8:8
-yabai -m rule --add app="微信" manage=off space=communication grid=8:5:1:1:3:6
-yabai -m rule --add app="微信" title="^(视频通话.*)$" manage=off space=communication
+yabai -m rule --add app="微信" manage=off grid=8:5:1:1:3:6
+yabai -m rule --add app="微信" title="^(视频通话.*)$" manage=off
 yabai -m rule --add app="Raycast" manage=off
 yabai -m rule --add app="Emby" manage=off space=media
 

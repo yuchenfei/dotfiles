@@ -14,12 +14,6 @@ ctrl + alt + cmd - t : sketchybar --reload
 #          │                         Navigate                         │
 #          ╰──────────────────────────────────────────────────────────╯
 
-# Cursor (right Option + H/J/K/L)
-ralt - h : skhd -k "left"
-ralt - j : skhd -k "down"
-ralt - k : skhd -k "up"
-ralt - l : skhd -k "right"
-
 # Space
 hyper - 1 : yabai -m space --focus 1
 hyper - 2 : yabai -m space --focus 2

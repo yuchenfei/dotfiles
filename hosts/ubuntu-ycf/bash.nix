@@ -15,7 +15,7 @@
     ''
   );
 
-  # Hermes checks these files directly before attempting to append its PATH setup.
+  # Keep user-installed commands on PATH in both interactive and login Bash shells.
   programs.bash = {
     bashrcExtra = ''
       case ":$PATH:" in
