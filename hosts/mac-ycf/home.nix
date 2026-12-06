@@ -29,6 +29,7 @@ in
     ../../homeManagerModules/cliPrograms/lua.nix
     ../../homeManagerModules/cliPrograms/nix.nix
     ../../homeManagerModules/cliPrograms/nvim.nix
+    ../../homeManagerModules/cliPrograms/rex.nix
     ../../homeManagerModules/cliPrograms/ripgrep.nix
     ../../homeManagerModules/cliPrograms/tmux.nix
     ../../homeManagerModules/cliPrograms/uv.nix
