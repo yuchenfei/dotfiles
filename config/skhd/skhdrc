@@ -7,8 +7,8 @@
 #          ╰──────────────────────────────────────────────────────────╯
 
 ctrl + alt + cmd - y : launchctl kickstart -k gui/$(id -u)/org.nixos.yabai
-ctrl + alt + cmd - r : skhd --reload
-ctrl + alt + cmd - t : sketchybar --reload
+ctrl + alt + cmd - r : launchctl kickstart -k gui/$(id -u)/org.nix-community.home.skhd
+ctrl + alt + cmd - t : launchctl kickstart -k gui/$(id -u)/org.nix-community.home.sketchybar
 
 #          ╭──────────────────────────────────────────────────────────╮
 #          │                         Navigate                         │
@@ -119,11 +119,11 @@ ctrl + alt - right : yabai -m window --resize right:100:0 \
 
 # switch-app.sh app [app_name]
 alt - a : ~/.dotfiles/scripts/macOS/switch-app.sh "Google Chrome"
-alt - c : ~/.dotfiles/scripts/macOS/switch-app.sh ChatGPT
+alt - c : ~/.dotfiles/scripts/macOS/switch-app.sh Paseo
 alt - d : ~/.dotfiles/scripts/macOS/switch-app.sh Eudic 欧路词典
 alt - m : ~/.dotfiles/scripts/macOS/switch-app.sh Music 音乐
 alt - o : ~/.dotfiles/scripts/macOS/switch-app.sh Obsidian
-alt - x : ~/.dotfiles/scripts/macOS/switch-app.sh kitty
+alt - x : ~/.dotfiles/scripts/macOS/switch-app.sh Rex
 
 # alt - ,
 alt - 0x2B : ~/.dotfiles/scripts/macOS/tmux-session.sh config
