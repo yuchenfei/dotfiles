@@ -131,6 +131,10 @@
       "rev": "9c235bedc4f96145e63fcad5b78cd78bce8822c4",
       "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
     },
+    "rex-types": {
+      "rev": "876e9d3531aa5a245c9eaa9b1c34ae0d818c13b9",
+      "src": "https://github.com/jocades/rex-types"
+    },
     "sidekick.nvim": {
       "rev": "3d80a47e6375f6d647c9695d3afea6fa1b3275df",
       "src": "https://github.com/folke/sidekick.nvim"

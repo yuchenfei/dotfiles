@@ -1,5 +1,6 @@
 local function lazydev_setup()
   vim.pack.add({ 'https://github.com/folke/lazydev.nvim' })
+  vim.pack.add({ 'https://github.com/jocades/rex-types' }, { load = false })
 
   require('lazydev').setup({
     library = {
