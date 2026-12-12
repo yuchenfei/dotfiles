@@ -6,6 +6,7 @@
 }:
 let
   inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
+  linkConfig = import ../lib/link-config.nix config;
 
   rexPathInit = ''
     if [ -n "''${REX_BIN_DIR-}" ]; then
@@ -14,6 +15,8 @@ let
   '';
 in
 {
+  xdg.configFile.rex.source = linkConfig "rex";
+
   programs = {
     zsh = lib.mkIf isDarwin {
       initContent = lib.mkBefore rexPathInit;
@@ -65,6 +68,29 @@ in
       StandardOutPath = "${config.home.homeDirectory}/Library/Logs/rex-server.log";
       StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/rex-server.log";
       EnvironmentVariables = {
+        PATH = "/run/current-system/sw/bin:/etc/profiles/per-user/${config.home.username}/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+      };
+    };
+  };
+
+  # 临时方案：Rex 1.0.1 尚未启用 init.lua 中的 rex.on，常驻运行 auto-session-name.lua
+  launchd.agents.rex-auto-session-name = lib.mkIf isDarwin {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+        "do"
+        "--all"
+        "--autostart=false"
+        "${config.home.homeDirectory}/.config/rex/auto-session-name.lua"
+      ];
+      RunAtLoad = true;
+      KeepAlive = true;
+      ThrottleInterval = 5;
+      StandardOutPath = "${config.home.homeDirectory}/Library/Logs/rex-auto-session-name.log";
+      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/rex-auto-session-name.log";
+      EnvironmentVariables = {
+        HOME = config.home.homeDirectory;
         PATH = "/run/current-system/sw/bin:/etc/profiles/per-user/${config.home.username}/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
       };
     };
