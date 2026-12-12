@@ -67,8 +67,8 @@ in
       # Development tools
       # clang  # This will cause cargo install errors
       gnumake
+      rtk
       rustup
-      inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
     sessionVariables = {
       EDITOR = "nvim";
