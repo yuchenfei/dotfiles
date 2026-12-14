@@ -71,6 +71,13 @@
       user = "yuchenfei";
       email = "cf.yu@qq.com";
       inherit (self) outputs;
+      homebrewModule = { lib, ... }: {
+        options.custom.homebrew.brews = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = [ ];
+          description = "Homebrew formula names to install through nix-darwin.";
+        };
+      };
     in
     {
       # Build darwin flake using:
@@ -81,6 +88,7 @@
           config.allowUnfree = true;
         };
         specialArgs = {
+          inherit homebrewModule;
           inherit
             inputs
             outputs
@@ -107,7 +115,10 @@
             email
             ;
         };
-        modules = [ ./hosts/ubuntu-ycf/home.nix ];
+        modules = [
+          homebrewModule
+          ./hosts/ubuntu-ycf/home.nix
+        ];
       };
 
       homeConfigurations."${user}@Voron" = home-manager.lib.homeManagerConfiguration {
@@ -118,7 +129,10 @@
         extraSpecialArgs = {
           inherit user email;
         };
-        modules = [ ./hosts/voron/home.nix ];
+        modules = [
+          homebrewModule
+          ./hosts/voron/home.nix
+        ];
       };
     };
 }

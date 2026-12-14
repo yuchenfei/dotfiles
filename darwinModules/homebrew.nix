@@ -1,8 +1,19 @@
-{ inputs, user, ... }:
+{
+  config,
+  homebrewModule,
+  inputs,
+  lib,
+  user,
+  ...
+}:
 {
   imports = [
     inputs.nix-homebrew.darwinModules.nix-homebrew
   ];
+
+  home-manager.sharedModules = [ homebrewModule ];
+
+  homebrew.brews = lib.unique config.home-manager.users.${user}.custom.homebrew.brews;
 
   nix-homebrew = {
     inherit user;
