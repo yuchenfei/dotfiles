@@ -43,13 +43,13 @@ The existing OpenCode integration remains available under `<leader>o`.
 | `<leader>ac` | Toggle Codex CLI |
 | `<leader>ag` | Toggle Antigravity CLI (`agy`) |
 | `<leader>ah` | Toggle Hermes Agent |
-| `<leader>aD` | Toggle DSH TUI (`dst`) |
+| `<leader>ad` | Toggle DSH TUI (`dst`) |
 | `<leader>aa` | Toggle the selected AI CLI |
 | `<leader>as` | Select an installed AI CLI |
 | `<leader>at` | Send the selection or current location |
 | `<leader>af` | Send the current file reference |
 | `<leader>ap` | Choose a prompt, such as explain, fix, or review |
-| `<leader>ad` | Detach the CLI session |
+| `<leader>aq` | Detach the CLI session |
 
 Install and authenticate `codex` and `agy` separately before using them. Sidekick
 uses their existing login sessions. `agy` is a custom tool launching its standard

@@ -135,6 +135,10 @@
       "rev": "876e9d3531aa5a245c9eaa9b1c34ae0d818c13b9",
       "src": "https://github.com/jocades/rex-types"
     },
+    "sidekick-rex.nvim": {
+      "rev": "32d7e61228e433f737fd6f374e5feac391a738d1",
+      "src": "https://github.com/willian/sidekick-rex.nvim"
+    },
     "sidekick.nvim": {
       "rev": "3d80a47e6375f6d647c9695d3afea6fa1b3275df",
       "src": "https://github.com/folke/sidekick.nvim"
