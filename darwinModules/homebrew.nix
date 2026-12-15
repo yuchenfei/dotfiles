@@ -1,6 +1,5 @@
 {
   config,
-  homebrewModule,
   inputs,
   lib,
   user,
@@ -11,7 +10,7 @@
     inputs.nix-homebrew.darwinModules.nix-homebrew
   ];
 
-  home-manager.sharedModules = [ homebrewModule ];
+  home-manager.sharedModules = [ ../homeManagerModules/options.nix ];
 
   homebrew.brews = lib.unique config.home-manager.users.${user}.custom.homebrew.brews;
 

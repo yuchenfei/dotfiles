@@ -77,13 +77,24 @@
       user = "yuchenfei";
       email = "11815817+yuchenfei@users.noreply.github.com";
       inherit (self) outputs;
-      homebrewModule = { lib, ... }: {
-        options.custom.homebrew.brews = lib.mkOption {
-          type = lib.types.listOf lib.types.str;
-          default = [ ];
-          description = "Homebrew formula names to install through nix-darwin.";
+
+      mkHome =
+        { system, hostModule }:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = import nixpkgs {
+            inherit system;
+            config.allowUnfree = true;
+          };
+          extraSpecialArgs = {
+            inherit
+              inputs
+              outputs
+              user
+              email
+              ;
+          };
+          modules = [ hostModule ];
         };
-      };
     in
     {
       # Build darwin flake using:
@@ -94,7 +105,6 @@
           config.allowUnfree = true;
         };
         specialArgs = {
-          inherit homebrewModule;
           inherit
             inputs
             outputs
@@ -108,37 +118,14 @@
         ];
       };
 
-      homeConfigurations."${user}@ubuntu-ycf" = home-manager.lib.homeManagerConfiguration {
-        pkgs = import nixpkgs {
-          system = "x86_64-linux";
-          config.allowUnfree = true;
-        };
-        extraSpecialArgs = {
-          inherit
-            inputs
-            outputs
-            user
-            email
-            ;
-        };
-        modules = [
-          homebrewModule
-          ./hosts/ubuntu-ycf/home.nix
-        ];
+      homeConfigurations."${user}@ubuntu-ycf" = mkHome {
+        system = "x86_64-linux";
+        hostModule = ./hosts/ubuntu-ycf/home.nix;
       };
 
-      homeConfigurations."${user}@Voron" = home-manager.lib.homeManagerConfiguration {
-        pkgs = import nixpkgs {
-          system = "aarch64-linux";
-          config.allowUnfree = true;
-        };
-        extraSpecialArgs = {
-          inherit user email;
-        };
-        modules = [
-          homebrewModule
-          ./hosts/voron/home.nix
-        ];
+      homeConfigurations."${user}@Voron" = mkHome {
+        system = "aarch64-linux";
+        hostModule = ./hosts/voron/home.nix;
       };
 
       formatter = nixpkgs.lib.genAttrs [

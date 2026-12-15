@@ -9,6 +9,8 @@ let
   linkConfig = import ../lib/link-config.nix config;
 in
 {
+  imports = [ ../options.nix ];
+
   custom.homebrew.brews = lib.mkIf isDarwin [ "neovim" ];
 
   home.packages = [

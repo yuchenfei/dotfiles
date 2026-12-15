@@ -1,17 +1,8 @@
 { user, pkgs, ... }:
 {
-  imports = [
-    ../../homeManagerModules/cliPrograms/fd.nix
-    ../../homeManagerModules/cliPrograms/gcc.nix
-    ../../homeManagerModules/cliPrograms/git.nix
-    ../../homeManagerModules/cliPrograms/home-manager.nix
-    ../../homeManagerModules/cliPrograms/lua.nix
-    ../../homeManagerModules/cliPrograms/nix.nix
-    ../../homeManagerModules/cliPrograms/nvim.nix
-    ../../homeManagerModules/cliPrograms/ripgrep.nix
-  ];
+  imports = [ ../../homeManagerModules/profiles/base.nix ];
 
-  xdg.enable = true;
+  programs.gcc.enable = true;
 
   home = {
     packages = with pkgs; [
