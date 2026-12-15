@@ -14,6 +14,7 @@ builtins.listToAttrs (
   map mkSecret [
     "ssh-private-config.age"
     "github.age"
+    "gitleaks.age"
     "home.age"
     "server.age"
   ]

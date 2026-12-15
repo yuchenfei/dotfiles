@@ -69,7 +69,7 @@
     }@inputs:
     let
       user = "yuchenfei";
-      email = "cf.yu@qq.com";
+      email = "11815817+yuchenfei@users.noreply.github.com";
       inherit (self) outputs;
       homebrewModule = { lib, ... }: {
         options.custom.homebrew.brews = lib.mkOption {
