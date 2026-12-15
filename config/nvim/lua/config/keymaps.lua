@@ -35,9 +35,13 @@ map('<A-k>', '<esc><cmd>m .-2<cr>==gi', 'Move Up', { mode = 'i' })
 map('<A-j>', ":<C-u>execute \"'<,'>move '>+\" . v:count1<cr>gv=gv", 'Move Down', { mode = 'v' })
 map('<A-k>', ":<C-u>execute \"'<,'>move '<-\" . (v:count1 + 1)<cr>gv=gv", 'Move Up', { mode = 'v' })
 
--- Clear highlights on search when pressing <Esc> in normal mode
--- See `:help hlsearch`
-map('<Esc>', '<cmd>nohlsearch<cr>')
+-- Clear search highlights and multicursors when pressing <Esc> in normal mode
+-- See `:help hlsearch` and `:help mcursor-clear`
+map(
+  '<Esc>',
+  '<cmd>nohlsearch<bar>call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)<cr>',
+  'Clear Search and Multicursors'
+)
 
 -- Buffer
 map('<leader>bb', '<cmd>e #<cr>', 'Switch to Other Buffer')
