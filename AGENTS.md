@@ -12,7 +12,7 @@ Personal Nix flakes repository (`nix-darwin` + Home Manager) managing three host
 - `homeManagerModules/`: reusable CLI/GUI modules (`cliPrograms/`, `guiPrograms/`) and `lib/link-config.nix`.
 - `config/`: raw application configs. Most are live-symlinked into `~/.config/` via `mkOutOfStoreSymlink` (`link-config.nix`), so edits take effect immediately for running apps without a rebuild.
 - `scripts/macOS/`: macOS helper scripts.
-- `secrets/`: agenix-encrypted secrets and `secrets.nix`.
+- `secrets/`: agenix-encrypted secrets and recipient rules in `agenix-rules.nix`.
 
 ## Build & Verify
 
