@@ -365,3 +365,160 @@ rex.bind("cmd+ctrl+h", "pane.focus", { direction = "left", wrap = false })
 rex.bind("cmd+ctrl+j", "pane.focus", { direction = "down", wrap = false })
 rex.bind("cmd+ctrl+k", "pane.focus", { direction = "up", wrap = false })
 rex.bind("cmd+ctrl+l", "pane.focus", { direction = "right", wrap = false })
+
+-- Cycle across Agent panes (any placed block reporting OSC 7501 program_status).
+-- Uses stable sidebar/tab order (session -> tab -> pane) when cycling between agents.
+-- When invoked from a non-agent pane, jumps to the highest-priority agent (blocked > error > done > working > idle).
+local AGENT_STATE_RANK = {
+  blocked = 1,
+  error = 2,
+  done = 3,
+  working = 4,
+  idle = 5,
+}
+
+local function block_agent_rank(records)
+  local best_rank = nil
+  local best_state = nil
+  local best_app = nil
+  for _, rec in ipairs(records) do
+    local state = rec.state or "idle"
+    local rank = AGENT_STATE_RANK[state] or 5
+    if not best_rank or rank < best_rank then
+      best_rank = rank
+      best_state = state
+      best_app = rec.effective_app or rec.app
+    end
+  end
+  return best_rank, best_state, best_app
+end
+
+local function list_agent_blocks(current_block_id)
+  local ok_list, list_res = pcall(rex.call, "session.list", {})
+  if not ok_list or type(list_res) ~= "table" then
+    return {}, nil
+  end
+
+  local agents = {}
+  local current_window_id = nil
+  for _, sess in ipairs(list_res.sessions or {}) do
+    local ok_view, view = pcall(rex.session.view, { session_id = sess.session_id })
+    if ok_view and type(view) == "table" then
+      for _, win in ipairs(view.windows or {}) do
+        for _, layer in ipairs(win.layers or {}) do
+          for _, blk in ipairs(layer.blocks or {}) do
+            if current_block_id and blk.block_id == current_block_id then
+              current_window_id = win.window_id
+            end
+            local ok_st, st = pcall(rex.call, "com.superlogical.terminal.program_status", {
+              session_id = sess.session_id,
+              block_id = blk.block_id,
+            })
+            if ok_st and type(st) == "table" and type(st.records) == "table" and #st.records > 0 then
+              local rank, state, app = block_agent_rank(st.records)
+              if rank then
+                agents[#agents + 1] = {
+                  session_id = sess.session_id,
+                  session_label = sess.label,
+                  window_id = win.window_id,
+                  layer_id = layer.layer_id,
+                  layer_kind = layer.kind,
+                  layer_state = layer.state,
+                  block_id = blk.block_id,
+                  rank = rank,
+                  state = state,
+                  app = app,
+                }
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+
+  return agents, current_window_id
+end
+
+local function highest_priority_agent_index(agents)
+  local best_idx = 1
+  local best_rank = agents[1].rank
+  for i = 2, #agents do
+    if agents[i].rank < best_rank then
+      best_rank = agents[i].rank
+      best_idx = i
+    end
+  end
+  return best_idx
+end
+
+rex.action{
+  name = "cycle_agent",
+  title = "Cycle Agent Pane",
+  description = "Focus the next or previous agent pane across sessions and tabs",
+  category = "Agent",
+  args = {
+    direction = "string?",
+  },
+  run = function(ctx, args)
+    args = args or {}
+    local direction = args.direction or "next"
+    local agents, current_window_id = list_agent_blocks(ctx.block_id)
+    if #agents == 0 then
+      return { action = "noop", reason = "no_agent_blocks" }
+    end
+
+    local current_idx = nil
+    for i, item in ipairs(agents) do
+      if item.block_id == ctx.block_id then
+        current_idx = i
+        break
+      end
+    end
+
+    local target_idx
+    if not current_idx then
+      target_idx = highest_priority_agent_index(agents)
+    elseif #agents == 1 then
+      return { action = "noop", reason = "only_current_agent", block_id = ctx.block_id }
+    elseif direction == "previous" then
+      target_idx = ((current_idx - 2) % #agents) + 1
+    else
+      target_idx = (current_idx % #agents) + 1
+    end
+
+    local target = agents[target_idx]
+    if target.layer_kind == "floating" and target.layer_state == "minimized" then
+      pcall(rex.session.set_layer_state, {
+        session_id = target.session_id,
+        layer_id = target.layer_id,
+        state = "normal",
+        focus = true,
+      })
+    end
+    pcall(rex.session.focus_block, {
+      session_id = target.session_id,
+      block_id = target.block_id,
+    })
+    if target.session_id ~= ctx.session_id or target.window_id ~= current_window_id then
+      rex.client.queue("session.select", {
+        session_id = target.session_id,
+        window_id = target.window_id,
+      })
+    end
+
+    return {
+      action = "focused",
+      session_id = target.session_id,
+      session_label = target.session_label,
+      window_id = target.window_id,
+      block_id = target.block_id,
+      app = target.app,
+      state = target.state,
+      count = #agents,
+    }
+  end,
+}
+
+rex.bind("cmd+ctrl+n", "cycle_agent", { direction = "next" })
+rex.bind("cmd+ctrl+p", "cycle_agent", { direction = "previous" })
