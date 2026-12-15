@@ -13,8 +13,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
-    agenix.url = "github:ryantm/agenix";
-    catppuccin.url = "github:catppuccin/nix";
+    agenix = {
+      url = "github:ryantm/agenix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    catppuccin = {
+      url = "github:catppuccin/nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # Temporary workaround: nix-homebrew pins brew 7.0.11, which lacks
     # manifest_sha256 support required by newer homebrew-core formulae.
@@ -134,5 +140,11 @@
           ./hosts/voron/home.nix
         ];
       };
+
+      formatter = nixpkgs.lib.genAttrs [
+        "aarch64-darwin"
+        "x86_64-linux"
+        "aarch64-linux"
+      ] (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
     };
 }

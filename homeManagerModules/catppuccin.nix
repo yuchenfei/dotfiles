@@ -4,6 +4,9 @@
     inputs.catppuccin.homeModules.catppuccin
   ];
 
-  catppuccin.autoEnable = true;
-  catppuccin.enable = true;
+  catppuccin = {
+    enable = true;
+    autoEnable = true;
+    starship.enable = false;
+  };
 }

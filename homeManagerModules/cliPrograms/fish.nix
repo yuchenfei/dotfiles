@@ -45,10 +45,17 @@ in
       };
 
       shellAliases = {
+        nix-optimise = "nix-store --optimise";
+      }
+      // lib.optionalAttrs isDarwin {
         nix-history = "nix profile history --profile /nix/var/nix/profiles/system";
         nix-wipe = "sudo nix profile wipe-history --older-than 7d --profile /nix/var/nix/profiles/system";
         nix-clean = "sudo nix-collect-garbage --delete-older-than 7d && nix-collect-garbage --delete-older-than 7d";
-        nix-optimise = "nix-store --optimise";
+      }
+      // lib.optionalAttrs isLinux {
+        nix-history = "home-manager generations";
+        nix-wipe = "home-manager expire-generations '-7 days'";
+        nix-clean = "nix-collect-garbage --delete-older-than 7d";
       };
 
       interactiveShellInit = ''
@@ -64,6 +71,5 @@ in
     starship.enable = true;
   };
 
-  catppuccin.starship.enable = false;
   xdg.configFile."starship.toml".source = linkConfig "starship.toml";
 }

@@ -3,7 +3,6 @@
   imports = [
     ./home-manager.nix
     ./homebrew.nix
-    ./fix-nix-apps-link.nix
   ];
 
   users.users.${user} = {

@@ -17,10 +17,4 @@ in
   ++ lib.optional (!isDarwin) pkgs.neovim;
 
   xdg.configFile.nvim.source = linkConfig "nvim";
-
-  # marksman global config
-  #home.file."Library/Application Support/marksman/config.toml".text = ''
-  #  [core]
-  #  title_from_heading = false
-  #'';
 }

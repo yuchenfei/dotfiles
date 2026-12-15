@@ -11,6 +11,10 @@ let
   '';
 in
 {
+  imports = [
+    ./agenix.nix
+  ];
+
   home.packages = [ pkgs.gitleaks ];
   age.secrets.gitleaks.file = ../../secrets/gitleaks.age;
 
