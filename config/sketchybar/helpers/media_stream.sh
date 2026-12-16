@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -u
 
+# Sbar.exec arms a 60-second alarm that survives exec. This watcher is long-lived.
+trap '' ALRM
+
 COVER_DIR="/tmp/cover"
 mkdir -p "$COVER_DIR" || exit 1
 rm -f "$COVER_DIR"/cover-* "$COVER_DIR"/cover.tmp.* "$COVER_DIR"/stream.*.fifo

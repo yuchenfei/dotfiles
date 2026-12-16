@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -u
 
+# Sbar.exec arms a 60-second alarm that survives exec. This watcher is long-lived.
+trap '' ALRM
+
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 WATCHER="$SCRIPT_DIR/rex_agents_watcher.lua"
 STATE_FILE="${REX_AGENTS_STATE_FILE:-/tmp/rex-agents.tsv}"
