@@ -1,74 +1,100 @@
 local icons = require("icons")
 local colors = require("colors")
+local settings = require("settings")
 
-local whitelist = { ["com.apple.Music"] = true }
+local whitelist = settings.media.whitelist
 
-Sbar.exec("pkill -f media_stream.sh >/dev/null; $CONFIG_DIR/helpers/media_stream.sh")
+Sbar.exec(
+  "pkill -f '[h]elpers/media_stream\\.sh' >/dev/null 2>&1; pkill -f '[m]ediaremote-adapter\\.pl.*stream' >/dev/null 2>&1; exec $CONFIG_DIR/helpers/media_stream.sh"
+)
 
 local media_cover = Sbar.add("item", "media.cover", {
   drawing = false,
-  position = "right",
+  position = "e",
+  padding_left = 0,
+  padding_right = 0,
   icon = { drawing = false },
   label = { drawing = false },
   background = {
     color = colors.transparent,
     image = {
-      scale = 0.4,
-      corner_radius = 8,
+      scale = 0.41,
+      corner_radius = settings.capsule.corner_radius,
     },
   },
   popup = {
     horizontal = true,
-    align = "center",
+    align = "left",
   },
   updates = true,
 })
 
 local media_artist = Sbar.add("item", "media.artist", {
   drawing = false,
-  position = "right",
+  position = "e",
+  padding_left = 0,
   padding_right = 0,
   width = 0,
   scroll_texts = true,
   icon = { drawing = false },
   label = {
-    color = { alpha = 0.6 }, -- colors.with_alpha(colors.white, 0.6),
+    color = colors.grey,
     y_offset = 6,
-    font = { size = 9 },
+    font = { family = settings.font.text, style = "Regular", size = 8.5 },
     max_chars = 18,
     width = 0,
+    align = "left",
+    padding_left = 0,
+    padding_right = 0,
   },
 })
 
 local media_title = Sbar.add("item", "media.title", {
   drawing = false,
-  position = "right",
+  position = "e",
+  padding_left = 0,
   padding_right = 0,
   scroll_texts = true,
   icon = { drawing = false },
   label = {
+    color = colors.white,
     y_offset = -5,
-    font = { size = 11 },
+    font = { family = settings.font.text, style = "SemiBold", size = 10.0 },
     max_chars = 16,
     width = 0,
+    align = "left",
+    padding_left = 0,
+    padding_right = 0,
   },
 })
 
-Sbar.add("item", {
+Sbar.add("item", "media.prev", {
   position = "popup." .. media_cover.name,
-  icon = { string = icons.media.back },
+  icon = {
+    string = icons.media.back,
+    color = colors.white,
+    font = { family = settings.font.icons, style = "Bold", size = 13.0 },
+  },
   label = { drawing = false },
   click_script = "media-control previous-track",
 })
-Sbar.add("item", {
+Sbar.add("item", "media.play_pause", {
   position = "popup." .. media_cover.name,
-  icon = { string = icons.media.play_pause },
+  icon = {
+    string = icons.media.play_pause,
+    color = colors.white,
+    font = { family = settings.font.icons, style = "Bold", size = 13.0 },
+  },
   label = { drawing = false },
   click_script = "media-control toggle-play-pause",
 })
-Sbar.add("item", {
+Sbar.add("item", "media.next", {
   position = "popup." .. media_cover.name,
-  icon = { string = icons.media.forward },
+  icon = {
+    string = icons.media.forward,
+    color = colors.white,
+    font = { family = settings.font.icons, style = "Bold", size = 13.0 },
+  },
   label = { drawing = false },
   click_script = "media-control next-track",
 })
@@ -85,9 +111,12 @@ local function animate_detail(detail)
     end
   end
 
-  Sbar.animate("tanh", 30, function()
-    media_artist:set({ label = { width = detail and "dynamic" or 0 } })
-    media_title:set({ label = { width = detail and "dynamic" or 0 } })
+  local width = detail and "dynamic" or 0
+  local pad_l = detail and 6 or 0
+  local pad_r = detail and settings.capsule.pad_x or 0
+  Sbar.animate("tanh", 20, function()
+    media_artist:set({ label = { width = width, padding_left = pad_l, padding_right = pad_r } })
+    media_title:set({ label = { width = width, padding_left = pad_l, padding_right = pad_r } })
   end)
 end
 
@@ -96,8 +125,8 @@ media_cover:subscribe("media_stream_changed", function(env)
   current_app = env.identifier
   if current_app == "None" or whitelist[current_app] then
     local drawing = (current_app ~= "None")
-    media_artist:set({ drawing = drawing, label = env.artist })
-    media_title:set({ drawing = drawing, label = env.title })
+    media_artist:set({ drawing = drawing, label = { string = env.artist } })
+    media_title:set({ drawing = drawing, label = { string = env.title } })
     media_cover:set({ drawing = drawing })
   end
 end)
@@ -117,25 +146,38 @@ media_cover:subscribe("media_cover_changed", function(env)
   end
 end)
 
-media_cover:subscribe("mouse.entered", function()
+local function on_enter()
   if is_playing then
     return
   end
   interrupt = interrupt + 1
   animate_detail(true)
-end)
+end
 
-media_cover:subscribe("mouse.exited", function()
+local function on_exit()
   if is_playing then
     return
   end
-  Sbar.delay(2, animate_detail)
-end)
+  Sbar.delay(2, function()
+    animate_detail(false)
+  end)
+end
 
-media_cover:subscribe("mouse.clicked", function()
+local function toggle_popup()
   media_cover:set({ popup = { drawing = "toggle" } })
-end)
+end
 
-media_title:subscribe("mouse.exited.global", function()
+media_cover:subscribe("mouse.entered", on_enter)
+media_cover:subscribe("mouse.exited", on_exit)
+media_cover:subscribe("mouse.clicked", toggle_popup)
+media_cover:subscribe("mouse.exited.global", function()
   media_cover:set({ popup = { drawing = false } })
 end)
+
+media_title:subscribe("mouse.entered", on_enter)
+media_title:subscribe("mouse.exited", on_exit)
+media_title:subscribe("mouse.clicked", toggle_popup)
+
+media_artist:subscribe("mouse.entered", on_enter)
+media_artist:subscribe("mouse.exited", on_exit)
+media_artist:subscribe("mouse.clicked", toggle_popup)
