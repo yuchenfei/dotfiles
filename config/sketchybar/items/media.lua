@@ -34,7 +34,7 @@ local media_artist = Sbar.add("item", "media.artist", {
   scroll_texts = true,
   icon = { drawing = false },
   label = {
-    color = colors.grey,
+    color = colors.with_alpha(colors.grey, 0),
     y_offset = 6,
     font = { family = settings.font.text, style = "Regular", size = 8.5 },
     max_chars = 18,
@@ -53,7 +53,7 @@ local media_title = Sbar.add("item", "media.title", {
   scroll_texts = true,
   icon = { drawing = false },
   label = {
-    color = colors.white,
+    color = colors.with_alpha(colors.white, 0),
     y_offset = -5,
     font = { family = settings.font.text, style = "SemiBold", size = 10.0 },
     max_chars = 16,
@@ -96,24 +96,50 @@ Sbar.add("item", "media.next", {
 })
 
 local is_playing = false
-local interrupt = 0
-local function animate_detail(detail)
-  if not is_playing then
-    if not detail then
-      interrupt = math.max(interrupt - 1, 0)
-    end
-    if interrupt > 0 and not detail then
-      return
-    end
-  end
+local hovering = false
+local expanded = false
+local revision = 0
 
-  local width = detail and "dynamic" or 0
-  local pad_l = detail and 6 or 0
-  local pad_r = detail and settings.capsule.pad_x or 0
-  Sbar.animate("tanh", 20, function()
-    media_artist:set({ label = { width = width, padding_left = pad_l, padding_right = pad_r } })
-    media_title:set({ label = { width = width, padding_left = pad_l, padding_right = pad_r } })
+local function layout_detail(show)
+  local label = {
+    width = show and "dynamic" or 0,
+    padding_left = show and 6 or 0,
+    padding_right = show and settings.capsule.pad_x or 0,
+  }
+  media_artist:set({ label = label })
+  media_title:set({ label = label })
+end
+
+local function fade_detail(show)
+  Sbar.animate("sin", settings.media.fade_frames, function()
+    media_artist:set({ label = { color = show and colors.grey or colors.with_alpha(colors.grey, 0) } })
+    media_title:set({ label = { color = show and colors.white or colors.with_alpha(colors.white, 0) } })
   end)
+end
+
+local function set_detail(show)
+  if expanded == show then
+    return
+  end
+  expanded = show
+  revision = revision + 1
+  local current = revision
+  -- Resize once before fade-in or after fade-out to avoid per-frame window resizes.
+  if show then
+    layout_detail(true)
+    Sbar.delay(1 / 60, function()
+      if expanded then
+        fade_detail(true)
+      end
+    end)
+  else
+    fade_detail(false)
+    Sbar.delay(settings.media.fade_frames / 60, function()
+      if revision == current then
+        layout_detail(false)
+      end
+    end)
+  end
 end
 
 local current_app = "None"
@@ -121,9 +147,12 @@ media_cover:subscribe("media_stream_changed", function(env)
   current_app = env.identifier
   if not whitelist[current_app] then
     is_playing = false
-    interrupt = 0
-    media_artist:set({ drawing = false, label = { string = "" } })
-    media_title:set({ drawing = false, label = { string = "" } })
+    hovering = false
+    expanded = false
+    revision = revision + 1
+    layout_detail(false)
+    media_artist:set({ drawing = false, label = { string = "", color = colors.with_alpha(colors.grey, 0) } })
+    media_title:set({ drawing = false, label = { string = "", color = colors.with_alpha(colors.white, 0) } })
     media_cover:set({ drawing = false, popup = { drawing = false }, background = { image = { drawing = false } } })
     return
   end
@@ -135,10 +164,7 @@ end)
 media_cover:subscribe("media_state_changed", function(env)
   if whitelist[current_app] then
     is_playing = env.playing == "true"
-    if is_playing then
-      interrupt = 0
-    end
-    animate_detail(is_playing)
+    set_detail(is_playing or hovering)
   end
 end)
 
@@ -151,20 +177,23 @@ end)
 Sbar.exec("pkill -f '[h]elpers/media_stream\\.sh' >/dev/null 2>&1; exec \"$CONFIG_DIR/helpers/media_stream.sh\"")
 
 local function on_enter()
-  if is_playing then
+  if not whitelist[current_app] then
     return
   end
-  interrupt = interrupt + 1
-  animate_detail(true)
+  hovering = true
+  revision = revision + 1
+  set_detail(true)
 end
 
 local function on_exit()
-  if is_playing then
+  hovering = false
+  if is_playing or not expanded then
     return
   end
-  Sbar.delay(2, function()
-    if not is_playing then
-      animate_detail(false)
+  local current = revision
+  Sbar.delay(settings.media.collapse_delay, function()
+    if revision == current and not is_playing and not hovering then
+      set_detail(false)
     end
   end)
 end

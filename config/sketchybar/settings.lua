@@ -92,6 +92,8 @@ return {
   },
 
   media = {
+    fade_frames = 12,
+    collapse_delay = 0.8,
     whitelist = {
       ["com.apple.Music"] = true,
     },
