@@ -6,17 +6,22 @@ local settings = require("settings")
 -- the cpu load data, which is fired every 2.0 seconds.
 Sbar.exec("killall -q cpu_load; exec $CONFIG_DIR/helpers/cpu_load/bin/cpu_load cpu_update 2.0")
 
-local cpu = Sbar.add("graph", "cpu", 42, {
+local cpu = Sbar.add("graph", "cpu", settings.graph.width, {
   position = "right",
-  padding_right = settings.paddings.item + 6,
-  icon = { string = icons.cpu },
+  padding_left = settings.capsule.item_gap,
+  padding_right = settings.capsule.item_gap,
+  icon = {
+    string = icons.cpu,
+    font = settings.font.nerd_icon,
+    padding_left = 0,
+  },
   label = {
     padding_right = 0,
     y_offset = 4,
     font = {
       family = settings.font.numbers,
       style = "Bold",
-      size = 9.0,
+      size = settings.graph.label_size,
     },
     string = "cpu ??%",
     width = 0,
@@ -26,7 +31,7 @@ local cpu = Sbar.add("graph", "cpu", 42, {
     drawing = true,
     color = { alpha = 0 },
     border_color = { alpha = 0 },
-    height = 22,
+    height = settings.graph.height,
   },
   graph = { color = colors.blue },
 })
@@ -56,12 +61,3 @@ end)
 cpu:subscribe("mouse.clicked", function(_)
   Sbar.exec("open -a 'Activity Monitor'")
 end)
-
-Sbar.add("bracket", "cpu.bracket", { cpu.name }, {
-  background = { color = colors.transparent, border_color = colors.grey },
-})
-
-Sbar.add("item", "cpu.space", {
-  position = "right",
-  width = settings.space,
-})

@@ -5,15 +5,21 @@ local open_calendar = "open -a Calendar.app"
 
 local date = Sbar.add("item", "datetime.date", {
   position = "right",
-  y_offset = 5,
+  y_offset = 6,
   width = 0,
+  padding_left = settings.capsule.item_gap,
+  padding_right = settings.capsule.pad_x,
   icon = {
-    drawing = "off",
+    drawing = false,
   },
   label = {
+    color = colors.grey,
+    align = "right",
+    padding_left = 0,
+    padding_right = 0,
     font = {
-      style = "Semibold",
-      size = 7,
+      style = "SemiBold",
+      size = 8.0,
     },
   },
   click_script = open_calendar,
@@ -21,34 +27,28 @@ local date = Sbar.add("item", "datetime.date", {
 })
 
 date:subscribe({ "forced", "routine", "system_woke" }, function(_)
-  date:set({ label = os.date("%a, %b %d") })
+  date:set({ label = os.date("%b %d") })
 end)
 
 local clock = Sbar.add("item", "datetime.clock", {
   position = "right",
-  y_offset = -4,
+  y_offset = -5,
+  padding_left = settings.capsule.item_gap,
+  padding_right = settings.capsule.pad_x,
   icon = {
-    drawing = "off",
+    drawing = false,
   },
   label = {
-    font = { family = settings.font.numbers, style = "Bold", size = 9 },
+    color = colors.white,
+    align = "right",
+    padding_left = 0,
+    padding_right = 0,
+    font = { family = settings.font.numbers, style = "Bold", size = 10.0 },
   },
   click_script = open_calendar,
   update_freq = 10,
 })
 
 clock:subscribe({ "forced", "routine", "system_woke" }, function(_)
-  clock:set({ label = os.date("%I:%M %p") })
+  clock:set({ label = os.date("%H:%M") })
 end)
-
-Sbar.add("bracket", "datetime.bracket", { date.name, clock.name }, {
-  background = {
-    color = colors.transparent,
-    border_color = colors.grey,
-  },
-})
-
-Sbar.add("item", "datetime.space", {
-  position = "right",
-  width = settings.space,
-})

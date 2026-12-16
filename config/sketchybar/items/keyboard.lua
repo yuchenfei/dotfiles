@@ -12,30 +12,28 @@ local keyboard_map = {
 
 local keyboard = Sbar.add("item", "keyboard", {
   position = "right",
+  padding_left = settings.capsule.pad_x,
+  padding_right = settings.capsule.item_gap,
   icon = {
     string = icons.keyboard,
     color = colors.white,
-    font = { family = settings.font.text },
-    width = 30,
-    align = "center",
+    font = { family = settings.font.nerd, style = "Regular", size = 14.0 },
+    padding_left = 0,
+    padding_right = 3,
   },
   label = {
     font = {
       family = settings.font.text,
+      style = "SemiBold",
+      size = 12.0,
     },
+    color = colors.white,
     string = "??",
-    width = 25,
-    align = "center",
+    width = 15,
+    align = "left",
+    padding_left = 0,
+    padding_right = 0,
   },
-})
-
-Sbar.add("bracket", "keyboard.bracket", { keyboard.name }, {
-  background = { color = colors.transparent, border_color = colors.grey },
-})
-
-Sbar.add("item", "keyboard.space", {
-  position = "right",
-  width = settings.space,
 })
 
 Sbar.add("event", "keyboard_change", "AppleSelectedInputSourcesChangedNotification")
