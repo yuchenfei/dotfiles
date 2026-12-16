@@ -1,16 +1,101 @@
+local font = {
+  text = "Maple Mono NF CN",
+  numbers = "Maple Mono NF CN",
+  icons = "SF Pro",
+  nerd = "Symbols Nerd Font",
+  nerd_size = 15.0,
+}
+
+font.nerd_icon = {
+  family = font.nerd,
+  style = "Regular",
+  size = font.nerd_size,
+}
+
+local popup_font_size = 12.0
+
 return {
+  -- Color palette (defined in themes.lua):
+  -- "pe8er_screenshot", "catppuccin_macchiato", "pe8er_dracula", "pe8er_tokyo_night", "pe8er_rose_pine"
+  theme = "pe8er_screenshot",
+
+  bar = {
+    height = 32,
+    y_offset = 3,
+    padding_x = 10,
+    blur_radius = 0,
+    notch_width = 200,
+  },
+
+  capsule = {
+    height = 26,
+    corner_radius = 9,
+    border_width = 0,
+    pad_x = 8, -- outer horizontal padding at the left/right edges of each capsule
+    item_gap = 5, -- per-side gap between items inside a capsule (visual gap = item_gap * 2)
+    gap = 5, -- space between separate capsules
+  },
+
+  popup = {
+    y_offset = 5,
+    blur_radius = 20,
+    border_width = 0,
+    corner_radius = 9,
+    font_size = popup_font_size,
+    key_font = { family = font.text, style = "Regular", size = popup_font_size },
+    val_font = { family = font.numbers, style = "SemiBold", size = popup_font_size },
+  },
+
+  graph = {
+    width = 42,
+    height = 22,
+    label_size = 9.0,
+  },
+
+  spaces = {
+    icon_pad_l = 5,
+    icon_pad_r = 4,
+    label_pad_l = 2,
+    label_pad_r = 6,
+  },
+
   paddings = {
     item = 5,
     icon = 3,
     label = 3,
   },
-  space = 5,
-  font = {
-    text = "SF Pro",
-    numbers = "SF Mono",
+
+  font = font,
+
+  wifi = {
+    interface = "en0",
+    update_freq = 2.0,
   },
+
+  disk = {
+    update_freq = 60,
+    warn = 75,
+    critical = 90,
+  },
+
   battery = {
-    style = "Normal", -- Normal, AlDente
-    show_percentage = true,
+    style = "Nerd", -- "Nerd" (10-step Nerd Font), "Normal" (5-step SF Symbols), "AlDente" (alias)
+    show_percentage = false,
+  },
+
+  volume = {
+    show_percentage = false,
+  },
+
+  media = {
+    whitelist = {
+      ["com.apple.Music"] = true,
+    },
+  },
+
+  rex_agents = {
+    state_file = "/tmp/rex-agents.tsv",
+    max_rows = 12,
+    show_idle = true,
   },
 }

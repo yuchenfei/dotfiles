@@ -4,51 +4,38 @@ local app_icons = require("helpers.icon_map")
 
 local spaces = {}
 
+local accent = colors.accent or colors.red
+
 for i = 1, 10, 1 do
   local space = Sbar.add("space", "space." .. i, {
     space = i,
-    padding_left = 1,
-    padding_right = 1,
+    padding_left = 2,
+    padding_right = 2,
     icon = {
       color = colors.white,
-      highlight_color = colors.red,
-      padding_left = 15,
-      padding_right = 8,
-      font = { family = settings.font.numbers },
+      highlight_color = accent,
+      padding_left = settings.spaces.icon_pad_l,
+      padding_right = settings.spaces.icon_pad_r,
+      font = { family = settings.font.numbers, size = 13.0 },
       string = i,
     },
     label = {
       color = colors.grey,
-      highlight_color = colors.white,
-      padding_right = 20,
+      highlight_color = accent,
+      padding_left = settings.spaces.label_pad_l,
+      padding_right = settings.spaces.label_pad_r,
       y_offset = -1,
-      font = "sketchybar-app-font:Regular:16.0",
+      font = "sketchybar-app-font:Regular:15.0",
     },
     background = {
-      color = colors.bg1,
-      border_color = colors.black,
-      border_width = 1,
-      height = 26,
+      color = colors.transparent,
+      corner_radius = 1,
+      height = 2,
+      y_offset = -11,
     },
-    popup = { background = { border_width = 5, border_color = colors.black } },
   })
 
   spaces[i] = space
-
-  local space_bracket = Sbar.add("bracket", { space.name }, {
-    background = {
-      color = colors.transparent,
-      border_color = colors.bg2,
-      height = 28,
-      border_width = 2,
-    },
-  })
-
-  Sbar.add("space", "space." .. i .. ".space", {
-    space = i,
-    script = "",
-    width = settings.space,
-  })
 
   -- For previewing
   local space_popup = Sbar.add("item", {
@@ -69,10 +56,7 @@ for i = 1, 10, 1 do
     space:set({
       icon = { highlight = selected },
       label = { highlight = selected },
-      background = { border_color = selected and colors.black or colors.bg2 },
-    })
-    space_bracket:set({
-      background = { border_color = selected and colors.grey or colors.bg2 },
+      background = { color = selected and accent or colors.transparent },
     })
   end)
 
@@ -133,22 +117,4 @@ space_window_observer:subscribe("space_windows_change", function(env)
   Sbar.animate("tanh", 10, function()
     space:set({ label = icon_line })
   end)
-end)
-
-local space_creator = Sbar.add("item", {
-  associated_display = "active",
-  padding_left = 10,
-  padding_right = 8,
-  icon = {
-    string = "􀆊",
-    font = {
-      style = "Heavy",
-      size = 16.0,
-    },
-  },
-  label = { drawing = false },
-})
-
-space_creator:subscribe("mouse.clicked", function(_)
-  Sbar.exec("yabai -m space --create")
 end)
