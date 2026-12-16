@@ -53,6 +53,7 @@ return {
   },
 
   spaces = {
+    single_label_width = 24, -- one app glyph including label padding
     icon_pad_l = 5,
     icon_pad_r = 4,
     label_pad_l = 2,

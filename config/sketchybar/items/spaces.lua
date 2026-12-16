@@ -102,19 +102,17 @@ space_window_observer:subscribe("space_windows_change", function(env)
     return
   end
 
-  local icon_line = ""
-  local no_app = true
-  for app, _ in pairs(info.apps) do
-    no_app = false
-    local lookup = app_icons[app]
-    local icon = ((lookup == nil) and app_icons["Default"] or lookup)
-    icon_line = icon_line .. icon
+  local icons = {}
+  for app in pairs(info.apps) do
+    icons[#icons + 1] = app_icons[app] or app_icons["Default"]
   end
 
-  if no_app then
-    icon_line = " —"
-  end
-  Sbar.animate("tanh", 10, function()
-    space:set({ label = icon_line })
-  end)
+  -- Resize with the text so new icons never center inside the previous width.
+  space:set({
+    label = {
+      string = #icons == 0 and "─" or table.concat(icons),
+      align = "center",
+      width = #icons <= 1 and settings.spaces.single_label_width or "dynamic",
+    },
+  })
 end)
