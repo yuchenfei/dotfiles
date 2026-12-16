@@ -10,10 +10,12 @@ local show_percentage = settings.battery.show_percentage
 
 local battery = Sbar.add("item", "battery", {
   position = "right",
-  padding_left = show_aldente and 0 or settings.capsule.item_gap,
-  padding_right = settings.capsule.item_gap,
+  padding_left = show_aldente and 0 or settings.capsule.status_item_gap,
+  padding_right = settings.capsule.status_item_gap,
   icon = {
     drawing = show_icon,
+    width = show_nerd and settings.battery.icon_width or nil,
+    align = "center",
     padding_left = 0,
     padding_right = show_percentage and 3 or 0,
     font = show_nerd and settings.font.nerd_icon or {

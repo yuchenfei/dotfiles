@@ -24,7 +24,6 @@ for i = 1, 10, 1 do
       highlight_color = accent,
       padding_left = settings.spaces.label_pad_l,
       padding_right = settings.spaces.label_pad_r,
-      y_offset = -1,
       font = "sketchybar-app-font:Regular:15.0",
     },
     background = {
@@ -129,6 +128,7 @@ space_window_observer:subscribe("space_windows_change", function(env)
     label = {
       string = #icons == 0 and "─" or table.concat(icons),
       align = "center",
+      y_offset = #icons == 0 and -1 or 0,
       width = #icons <= 1 and settings.spaces.single_label_width or "dynamic",
     },
   })

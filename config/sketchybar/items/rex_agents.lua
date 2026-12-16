@@ -44,7 +44,13 @@ for i = #STATES, 1, -1 do
     position = "q",
     padding_left = 2,
     padding_right = 2,
-    icon = { drawing = false },
+    icon = {
+      string = st.symbol,
+      font = { family = settings.font.numbers, style = "SemiBold", size = settings.rex_agents.status_icon_size },
+      color = st.color,
+      padding_left = 0,
+      padding_right = 1,
+    },
     label = {
       font = badge_font,
       color = st.color,
@@ -226,10 +232,7 @@ local function render()
       drawing = show,
       padding_left = 2,
       padding_right = (st.key == rightmost_key) and settings.capsule.pad_x or 3,
-      label = {
-        string = st.symbol .. tostring(count),
-        color = st.color,
-      },
+      label = { string = tostring(count) },
     })
   end
 

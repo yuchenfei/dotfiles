@@ -33,6 +33,7 @@ return {
     border_width = 0,
     pad_x = 8, -- outer horizontal padding at the left/right edges of each capsule
     item_gap = 5, -- per-side gap between items inside a capsule (visual gap = item_gap * 2)
+    status_item_gap = 3, -- per side between volume, battery and clock
     gap = 5, -- space between separate capsules
   },
 
@@ -80,11 +81,13 @@ return {
   },
 
   battery = {
+    icon_width = 14,
     style = "Nerd", -- "Nerd" (10-step Nerd Font), "Normal" (5-step SF Symbols), "AlDente" (alias)
     show_percentage = false,
   },
 
   volume = {
+    icon_width = 24,
     show_percentage = false,
   },
 
@@ -98,5 +101,6 @@ return {
     state_file = "/tmp/rex-agents.tsv",
     max_rows = 12,
     show_idle = true,
+    status_icon_size = 15.0,
   },
 }

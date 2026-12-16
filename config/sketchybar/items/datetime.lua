@@ -7,7 +7,7 @@ local date = Sbar.add("item", "datetime.date", {
   position = "right",
   y_offset = 6,
   width = 0,
-  padding_left = settings.capsule.item_gap,
+  padding_left = settings.capsule.status_item_gap,
   padding_right = settings.capsule.pad_x,
   icon = {
     drawing = false,
@@ -33,7 +33,7 @@ end)
 local clock = Sbar.add("item", "datetime.clock", {
   position = "right",
   y_offset = -5,
-  padding_left = settings.capsule.item_gap,
+  padding_left = settings.capsule.status_item_gap,
   padding_right = settings.capsule.pad_x,
   icon = {
     drawing = false,

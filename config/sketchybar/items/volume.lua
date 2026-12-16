@@ -12,7 +12,7 @@ local volume_percent = Sbar.add("item", "volume.percent", {
   position = "right",
   drawing = show_percentage,
   padding_left = 0,
-  padding_right = settings.capsule.item_gap,
+  padding_right = settings.capsule.status_item_gap,
   icon = { drawing = false },
   label = {
     string = "??%",
@@ -25,7 +25,7 @@ local volume_percent = Sbar.add("item", "volume.percent", {
 local volume_icon = Sbar.add("item", "volume.icon", {
   position = "right",
   padding_left = settings.capsule.pad_x,
-  padding_right = show_percentage and 2 or settings.capsule.item_gap,
+  padding_right = show_percentage and 2 or settings.capsule.status_item_gap,
   icon = {
     color = colors.white,
     padding_left = 0,
@@ -35,7 +35,7 @@ local volume_icon = Sbar.add("item", "volume.icon", {
       size = 14.0,
     },
     string = icons.volume._100,
-    width = 20,
+    width = settings.volume.icon_width,
     align = "center",
   },
   label = { drawing = false },
