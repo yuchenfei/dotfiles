@@ -24,6 +24,11 @@ Sbar.bar({
   shadow = false,
 })
 
+Sbar.exec(
+  "pkill -f '[h]elpers/menubar_watch/bin/menubar_watch$' && sleep 0.1; "
+    .. 'exec "$CONFIG_DIR/helpers/menubar_watch/bin/menubar_watch"'
+)
+
 -- #### Changing Defaults #####
 -- We now change some default values, which are applied to all further items.
 -- For a full list of all available item properties see:
