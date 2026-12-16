@@ -66,7 +66,7 @@ for i = 1, 10, 1 do
       space:set({ popup = { drawing = "toggle" } })
     else
       local op = (env.BUTTON == "right") and "--destroy" or "--focus"
-      Sbar.exec("yabai -m space " .. op .. " " .. env.SID)
+      Sbar.exec("yabai -m space " .. op .. " " .. i)
     end
   end)
 
@@ -80,6 +80,7 @@ local space_window_observer = Sbar.add("item", {
   updates = true,
 })
 
+local app_order = {}
 local next_space_warning = 0
 space_window_observer:subscribe("space_windows_change", function(env)
   local info = type(env.INFO) == "table" and env.INFO or {}
@@ -102,8 +103,24 @@ space_window_observer:subscribe("space_windows_change", function(env)
     return
   end
 
-  local icons = {}
+  local order, seen, added = {}, {}, {}
+  for _, app in ipairs(app_order[space_id] or {}) do
+    if info.apps[app] ~= nil then
+      order[#order + 1] = app
+      seen[app] = true
+    end
+  end
   for app in pairs(info.apps) do
+    if not seen[app] then
+      added[#added + 1] = app
+    end
+  end
+  table.sort(added)
+  table.move(added, 1, #added, #order + 1, order)
+  app_order[space_id] = order
+
+  local icons = {}
+  for _, app in ipairs(order) do
     icons[#icons + 1] = app_icons[app] or app_icons["Default"]
   end
 

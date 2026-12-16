@@ -1,6 +1,7 @@
 local icons = require("icons")
 local colors = require("colors")
 local settings = require("settings")
+local shell_quote = require("helpers.shell_quote")
 
 local state_file = settings.rex_agents.state_file
 local max_rows = settings.rex_agents.max_rows
@@ -10,7 +11,7 @@ Sbar.exec(
   "pkill -f '[h]elpers/rex_agents_stream\\.sh' >/dev/null 2>&1; "
     .. "pkill -f '[h]elpers/rex_agents_watcher\\.lua' >/dev/null 2>&1; "
     .. "REX_AGENTS_STATE_FILE="
-    .. state_file
+    .. shell_quote(state_file)
     .. " exec $CONFIG_DIR/helpers/rex_agents_stream.sh >/dev/null 2>&1"
 )
 
@@ -72,10 +73,6 @@ local rex_icon = Sbar.add("item", "rex_agents.icon", {
 
 local popup_rows = {}
 local current_agents = {}
-
-local function shell_quote(s)
-  return "'" .. tostring(s or ""):gsub("'", "'\\''") .. "'"
-end
 
 local function focus_agent(agent)
   if not agent or not agent.session_id or not agent.block_id then

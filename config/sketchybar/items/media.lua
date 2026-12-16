@@ -4,10 +4,6 @@ local settings = require("settings")
 
 local whitelist = settings.media.whitelist
 
-Sbar.exec(
-  "pkill -f '[h]elpers/media_stream\\.sh' >/dev/null 2>&1; pkill -f '[m]ediaremote-adapter\\.pl.*stream' >/dev/null 2>&1; exec $CONFIG_DIR/helpers/media_stream.sh"
-)
-
 local media_cover = Sbar.add("item", "media.cover", {
   drawing = false,
   position = "e",
@@ -123,28 +119,36 @@ end
 local current_app = "None"
 media_cover:subscribe("media_stream_changed", function(env)
   current_app = env.identifier
-  if current_app == "None" or whitelist[current_app] then
-    local drawing = (current_app ~= "None")
-    media_artist:set({ drawing = drawing, label = { string = env.artist } })
-    media_title:set({ drawing = drawing, label = { string = env.title } })
-    media_cover:set({ drawing = drawing })
+  if not whitelist[current_app] then
+    is_playing = false
+    interrupt = 0
+    media_artist:set({ drawing = false, label = { string = "" } })
+    media_title:set({ drawing = false, label = { string = "" } })
+    media_cover:set({ drawing = false, popup = { drawing = false }, background = { image = { drawing = false } } })
+    return
   end
+  media_artist:set({ drawing = true, label = { string = env.artist or "" } })
+  media_title:set({ drawing = true, label = { string = env.title or "" } })
+  media_cover:set({ drawing = true })
 end)
 
 media_cover:subscribe("media_state_changed", function(env)
-  is_playing = env.playing == "true"
   if whitelist[current_app] then
+    is_playing = env.playing == "true"
+    if is_playing then
+      interrupt = 0
+    end
     animate_detail(is_playing)
   end
 end)
 
 media_cover:subscribe("media_cover_changed", function(env)
-  if current_app == "None" or whitelist[current_app] then
-    local drawing = (current_app ~= "None")
-    local cover = env.cover or ""
-    media_cover:set({ drawing = drawing, background = { image = { string = cover } } })
+  if whitelist[current_app] then
+    media_cover:set({ background = { image = { string = env.cover, drawing = true } } })
   end
 end)
+
+Sbar.exec("pkill -f '[h]elpers/media_stream\\.sh' >/dev/null 2>&1; exec \"$CONFIG_DIR/helpers/media_stream.sh\"")
 
 local function on_enter()
   if is_playing then
@@ -159,7 +163,9 @@ local function on_exit()
     return
   end
   Sbar.delay(2, function()
-    animate_detail(false)
+    if not is_playing then
+      animate_detail(false)
+    end
   end)
 end
 

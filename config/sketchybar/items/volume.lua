@@ -1,6 +1,7 @@
 local colors = require("colors")
 local icons = require("icons")
 local settings = require("settings")
+local shell_quote = require("helpers.shell_quote")
 
 local popup_width = 250
 local color_current = colors.white
@@ -132,9 +133,9 @@ local function volume_toggle_details(env)
               color = current_audio_device == device and color_current or color_available,
               font = { family = settings.font.text, style = "SemiBold", size = settings.popup.font_size },
             },
-            click_script = 'SwitchAudioSource -s "'
-              .. device
-              .. '" && sketchybar --set /volume.device\\.*/ label.color='
+            click_script = "SwitchAudioSource -s "
+              .. shell_quote(device)
+              .. " && sketchybar --set /volume.device\\.*/ label.color="
               .. color_available
               .. " --set $NAME label.color="
               .. color_current
@@ -153,7 +154,10 @@ local function volume_toggle_details(env)
 end
 
 local function volume_scroll(env)
-  local delta = env.INFO.delta
+  local delta = tonumber(env.INFO.delta)
+  if not delta then
+    return
+  end
   if not (env.INFO.modifier == "ctrl") then
     delta = delta * 5.0
   end

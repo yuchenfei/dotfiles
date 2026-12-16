@@ -1,8 +1,9 @@
 local icons = require("icons")
 local colors = require("colors")
 local settings = require("settings")
+local shell_quote = require("helpers.shell_quote")
 
-local iface = settings.wifi.interface
+local iface = shell_quote(settings.wifi.interface)
 
 -- Execute the event provider binary which provides the event "network_update"
 -- for the configured network interface.
@@ -246,7 +247,7 @@ wifi:subscribe("mouse.exited.global", hide_details)
 
 local function copy_label_to_clipboard(env)
   local label = Sbar.query(env.NAME).label.value
-  Sbar.exec('echo "' .. label .. '" | pbcopy')
+  Sbar.exec("printf '%s' " .. shell_quote(label) .. " | pbcopy")
   Sbar.set(env.NAME, { label = { string = icons.clipboard, align = "center" } })
   Sbar.delay(1, function()
     Sbar.set(env.NAME, { label = { string = label, align = "right" } })
