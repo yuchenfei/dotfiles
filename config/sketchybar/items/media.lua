@@ -35,7 +35,7 @@ local media_artist = Sbar.add("item", "media.artist", {
   icon = { drawing = false },
   label = {
     color = colors.with_alpha(colors.grey, 0),
-    y_offset = 6,
+    y_offset = -6,
     font = { family = settings.font.text, style = "Regular", size = 8.5 },
     max_chars = 18,
     width = 0,
@@ -54,7 +54,7 @@ local media_title = Sbar.add("item", "media.title", {
   icon = { drawing = false },
   label = {
     color = colors.with_alpha(colors.white, 0),
-    y_offset = -5,
+    y_offset = 5,
     font = { family = settings.font.text, style = "SemiBold", size = 10.0 },
     max_chars = 16,
     width = 0,
