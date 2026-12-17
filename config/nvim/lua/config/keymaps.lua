@@ -85,7 +85,9 @@ map('<leader>fw', function() Snacks.picker.grep_word() end, 'Visual selection or
 
 -- Git
 map('<leader>gb', function() Snacks.git.blame_line() end, 'Git Blame Line')
+map('<leader>gd', function() Snacks.picker.git_diff() end, 'Git Diff (Hunks)')
 if not vim.g.nvim_lite then map('<leader>gg', function() Snacks.lazygit() end, 'Lazygit') end
+map('<leader>gs', function() Snacks.picker.git_status() end, 'Git Status')
 map('<leader>gx', function() Snacks.gitbrowse() end, 'Git Browse', { mode = { 'n', 'x' } })
 if not vim.g.nvim_lite then
   map(
