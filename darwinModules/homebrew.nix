@@ -33,6 +33,7 @@
       "thaw-app/homebrew-tap" = inputs.thaw-tap;
       "k06a/homebrew-tap" = inputs.k06a-tap;
       "dicklesworthstone/homebrew-tap" = inputs.dicklesworthstone-tap;
+      "xy-tuoren/homebrew-msnip" = inputs.msnip-tap;
     };
     mutableTaps = false;
   };

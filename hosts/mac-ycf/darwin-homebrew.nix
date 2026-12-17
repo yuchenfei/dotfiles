@@ -35,6 +35,10 @@ _: {
         name = "brewforge/extras/mxiris-lyricsx";
         trusted = true;
       }
+      {
+        name = "xy-tuoren/msnip/msnip";
+        trusted = true;
+      }
     ];
     onActivation = {
       autoUpdate = false;

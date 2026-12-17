@@ -63,6 +63,10 @@
       url = "github:Dicklesworthstone/homebrew-tap";
       flake = false;
     };
+    msnip-tap = {
+      url = "github:xy-tuoren/MSnip";
+      flake = false;
+    };
   };
 
   outputs =

@@ -207,6 +207,22 @@
         "type": "github"
       }
     },
+    "msnip-tap": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797418529,
+        "narHash": "sha256-rWedjo0+VCYOkEa0g4rpjsYB5+oZ9DMTZ4YMNwEVPkI=",
+        "owner": "xy-tuoren",
+        "repo": "MSnip",
+        "rev": "1c776f6018eb1a449c9f373ee435aab7fbe5b1cb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "xy-tuoren",
+        "repo": "MSnip",
+        "type": "github"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -275,6 +291,7 @@
         "homebrew-extras": "homebrew-extras",
         "im-select": "im-select",
         "k06a-tap": "k06a-tap",
+        "msnip-tap": "msnip-tap",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs",
