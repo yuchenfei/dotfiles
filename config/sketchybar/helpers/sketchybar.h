@@ -98,10 +98,7 @@ static inline uint32_t format_message(char *message, char *formatted_message) {
     caret++;
   }
 
-  if (caret > 0 && formatted_message[caret] == '\0' &&
-      formatted_message[caret - 1] == '\0') {
-    caret--;
-  }
+  // The loop copied the last argument's NUL. Append the protocol terminator.
   formatted_message[caret] = '\0';
   return caret + 1;
 }
