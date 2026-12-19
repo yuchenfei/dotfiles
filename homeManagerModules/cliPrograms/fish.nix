@@ -35,6 +35,8 @@ in
       enable = true;
 
       shellAbbrs = {
+        pir = "pi -e npm:pi-repl-mode --repl-mode only";
+        pirp = "pi -e npm:pi-repl-mode --repl-mode pure";
         nix-system-clean = "nix-wipe && nix-clean && nix-optimise";
       }
       // lib.optionalAttrs isDarwin {
@@ -45,6 +47,7 @@ in
       };
 
       shellAliases = {
+        cass = "FTUI_CJK_WIDTH=0 command cass";
         nix-optimise = "nix-store --optimise";
       }
       // lib.optionalAttrs isDarwin {
