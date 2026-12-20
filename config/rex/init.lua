@@ -185,15 +185,8 @@ register_toggle_popup{
   key = "cmd+ctrl+t",
 }
 
--- Sidekick AI split toggle (detach/re-attach beside editor while preserving process).
-local SIDEKICK_LABELS = {
-  codex = true,
-  opencode = true,
-  agy = true,
-  hermes = true,
-  dst = true,
-  claude = true,
-}
+-- Minimize Sidekick to Rex's floating shelf; restore beside the editor.
+local sidekick = dofile(os.getenv("HOME") .. "/.config/rex/sidekick.lua")
 
 local last_sidekick = {}
 
@@ -226,10 +219,10 @@ local function find_fallback_anchor(view, ctx, target_id)
   return nil
 end
 
-rex.action{
+local toggle_sidekick = {
   name = "toggle_sidekick",
   title = "Toggle Sidekick AI Split",
-  description = "Detach or re-attach a Sidekick AI split pane beside the editor",
+  description = "Minimize or restore a Sidekick AI split pane beside the editor",
   category = "Sidekick",
   args = {
     block_id = "string?",
@@ -253,7 +246,7 @@ rex.action{
     local target = find_block_by_id(blocks, args.block_id)
     if not target then
       local focused = find_block_by_id(blocks, ctx.block_id)
-      if focused and ((remembered and remembered.block_id == focused.block_id) or SIDEKICK_LABELS[focused.label]) then
+      if focused and ((remembered and remembered.block_id == focused.block_id) or sidekick.tool(focused.block_id)) then
         target = focused
       end
     end
@@ -264,7 +257,7 @@ rex.action{
       local current = find_block_by_id(blocks, ctx.block_id)
       local current_win = current and current.window_id
       for _, blk in ipairs(blocks) do
-        if SIDEKICK_LABELS[blk.label] then
+        if sidekick.tool(blk.block_id) then
           if not target or (current_win and blk.window_id == current_win) then
             target = blk
             if current_win and blk.window_id == current_win then
@@ -312,53 +305,65 @@ rex.action{
       ratio = ratio,
     }
 
-    if mode == "show" then
-      if target.placement ~= "placed" and anchor_id then
-        rex.session.move_block{
-          session_id = session_id,
-          block_id = target.block_id,
-          anchor_block_id = anchor_id,
-          direction = direction,
-          side = "after",
-          ratio = ratio,
-        }
+    local floating
+    for _, win in ipairs(view.windows or {}) do
+      for _, layer in ipairs(win.layers or {}) do
+        if layer.kind == "floating" and layer_has_block(layer, target.block_id) then
+          floating = layer
+        end
       end
-      if should_focus then
-        pcall(rex.session.focus_block, { session_id = session_id, block_id = target.block_id })
-      end
-      return { action = "shown", block_id = target.block_id }
     end
 
-    if target.placement == "placed" then
-      rex.session.detach_block{
+    local minimized = floating and floating.state == "minimized"
+    if mode ~= "show" and target.placement == "placed" and not minimized then
+      if not anchor_id then
+        return { action = "noop", reason = "no_anchor_block" }
+      end
+      -- Clicking a shelf item restores it as a float; reuse that layer on the next hide.
+      local layer = floating or assert(rex.session.float_block{
         session_id = session_id,
         block_id = target.block_id,
-      }
-      if anchor_id then
-        pcall(rex.session.focus_block, { session_id = session_id, block_id = anchor_id })
-      end
-      return { action = "detached", block_id = target.block_id }
+        bounds = POPUP_BOUNDS,
+      })
+      assert(rex.session.set_layer_state{
+        session_id = session_id,
+        layer_id = layer.layer_id,
+        state = "minimized",
+      })
+      pcall(rex.session.focus_block, { session_id = session_id, block_id = anchor_id })
+      return { action = "minimized", block_id = target.block_id }
     end
 
-    if not anchor_id then
-      return { action = "noop", reason = "no_anchor_block" }
+    -- Moving the block back into the tiled layout removes its empty floating layer.
+    if floating or target.placement ~= "placed" then
+      if not anchor_id then
+        return { action = "noop", reason = "no_anchor_block" }
+      end
+      assert(rex.session.move_block{
+        session_id = session_id,
+        block_id = target.block_id,
+        anchor_block_id = anchor_id,
+        direction = direction,
+        side = "after",
+        ratio = ratio,
+      })
     end
-    rex.session.move_block{
-      session_id = session_id,
-      block_id = target.block_id,
-      anchor_block_id = anchor_id,
-      direction = direction,
-      side = "after",
-      ratio = ratio,
-    }
     if should_focus then
       pcall(rex.session.focus_block, { session_id = session_id, block_id = target.block_id })
     end
-    return { action = "attached", block_id = target.block_id }
+    return { action = "shown", block_id = target.block_id }
   end,
 }
 
-rex.bind("cmd+ctrl+a", "toggle_sidekick")
+rex.action(toggle_sidekick)
+rex.bind("alt+enter", function(ctx)
+  -- Let Neovim's <M-CR> select or start a CLI; Rex handles the agent side.
+  if not ctx.block_id then return false end
+  local proc = rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id })
+  if proc and proc.foreground and proc.foreground.name == "nvim" then return false end
+  local result = toggle_sidekick.run(ctx, {})
+  return result ~= nil and result.action ~= "noop"
+end)
 
 -- Directional pane focus (mirrors vim h/j/k/l without colliding with terminal Ctrl keys).
 rex.bind("cmd+ctrl+h", "pane.focus", { direction = "left", wrap = false })

@@ -76,6 +76,21 @@ local function load_sidekick()
     local Util = require('sidekick.util')
     local rex_backend = require('sidekick-rex.backend')
     local orig_toggle = sidekick_cli.toggle
+    local orig_start = rex_backend.start
+
+    -- Register only newly created splits, never an existing CLI discovered by Sidekick.
+    function rex_backend:start()
+      local result = orig_start(self)
+      if self.started and self.rex_block_id then
+        local dir = vim.fn.expand('~/.cache/sidekick-rex')
+        vim.fn.mkdir(dir, 'p', 448)
+        vim.fn.writefile({ self.tool.name }, dir .. '/' .. self.rex_block_id)
+        -- The CLI may have set its first title before registration.
+        local sync = [[dofile(os.getenv("HOME") .. "/.config/rex/sidekick.lua").sync(rex.session_id, rex.block_id)]]
+        vim.system({ 'rex', 'do', '-s', self.rex_block_id, '-b', self.rex_block_id, '-e', sync })
+      end
+      return result
+    end
 
     -- Sidekick appends a trailing newline to send(); raw `rex send` turns it into Enter.
     -- Use Rex's paste event (respects bracketed paste) and strip the trailing newline.

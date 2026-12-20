@@ -134,6 +134,18 @@ local function should_skip_for_view(view, block_id)
   return false
 end
 
+local sidekick = dofile(HOME .. "/.config/rex/sidekick.lua")
+
+rex.on("terminal.title_changed", function(ctx, ev)
+  local sid, bid = ctx.session_id or ev.session_id, ctx.block_id or ev.block_id
+  if sid and bid then sidekick.sync(sid, bid, ev.title) end
+end)
+
+rex.on("block_closed", function(ctx, ev)
+  local bid = ev.block_id or ctx.block_id
+  if bid then sidekick.forget(bid) end
+end)
+
 ---@class AutoNameSessionState
 ---@field label string
 ---@field locked boolean
