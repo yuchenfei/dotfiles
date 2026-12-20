@@ -15,6 +15,8 @@ local function load_sidekick()
   if vim.fn.executable(agy) == 0 and vim.fn.executable('/opt/homebrew/bin/agy') == 1 then
     agy = '/opt/homebrew/bin/agy'
   end
+  local pi = vim.fn.exepath('pi')
+  if pi == '' then pi = vim.fn.expand('~/.bun/bin/pi') end
   local hermes = 'hermes'
   local hermes_local = vim.fn.expand('~/.local/bin/hermes')
   if vim.fn.executable(hermes) == 0 and vim.fn.executable(hermes_local) == 1 then hermes = hermes_local end
@@ -38,6 +40,17 @@ local function load_sidekick()
       tools = {
         codex = {}, -- Use Sidekick's built-in Codex configuration.
         opencode = {}, -- Use Sidekick's built-in OpenCode configuration.
+        pi = {
+          cmd = { pi },
+          is_proc = function(_, proc)
+            return not proc.cmd:find(' pi-notes ', 1, true) and vim.regex([[\<pi\>]]):match_str(proc.cmd) ~= nil
+          end,
+        },
+        ['pi-notes'] = {
+          -- Keep a distinct parent process so Rex can identify the notebook session.
+          cmd = { 'sh', '-c', 'cd "$HOME/Knowledge" && "$@"; exit $?', 'pi-notes', pi },
+          is_proc = function(_, proc) return proc.cmd:find(' pi-notes ', 1, true) ~= nil end,
+        },
         agy = {
           cmd = { agy },
           is_proc = '\\<agy\\>',
@@ -129,6 +142,55 @@ local function load_sidekick()
   return sidekick_cli
 end
 
+vim.keymap.set('n', '<leader>ai', function() load_sidekick().toggle({ name = 'pi' }) end, { desc = 'Toggle Pi' })
+
+if vim.fn.executable('iwes') == 1 then
+  local home = vim.fn.expand('~/Knowledge')
+  local function organize(target)
+    local cli = load_sidekick()
+    local state = require('sidekick.cli.state')
+    local msg = '/organize ' .. target
+    local existing = state.get({ name = 'pi-notes', attached = true })
+    if #existing == 1 and existing[1].terminal then
+      -- Sidekick wraps submit in bracketed paste, which Pi reads as a newline.
+      local term = existing[1].terminal
+      term:show()
+      term:focus()
+      vim.api.nvim_chan_send(term.job, '\27[200~' .. msg .. '\27[201~\r')
+      return
+    elseif #existing > 0 then
+      cli.send({ name = 'pi-notes', msg = msg, submit = true, focus = true })
+      return
+    end
+
+    -- Pass the initial request as argv, never paste into Pi's startup/trust dialog.
+    local session = require('sidekick.cli.session')
+    session.setup()
+    local tool = require('sidekick.config').get_tool('pi-notes')
+    table.insert(tool.cmd, msg)
+    local instance = session.new({ tool = tool, cwd = home })
+    state.attach(state.get_state(instance), { show = true, focus = true })
+  end
+
+  vim.keymap.set('n', '<leader>no', function()
+    local file = vim.api.nvim_buf_get_name(0)
+    local path = vim.fs.relpath(home, file)
+    if not path or not path:match('^[%w_/-]+%.md$') or vim.bo.buftype ~= '' or path == 'AGENTS.md' then
+      return vim.notify('Open a Markdown note in ~/Knowledge first', vim.log.levels.WARN)
+    end
+    if vim.fn.search([[\S]], 'cnw') == 0 then
+      return vim.notify('Write something before organizing', vim.log.levels.WARN)
+    end
+    vim.cmd.update()
+    local real = vim.uv.fs_realpath(file)
+    if not real or not vim.fs.relpath(home, real) or vim.bo.modified then
+      return vim.notify('Cannot organize an unsaved or external file', vim.log.levels.WARN)
+    end
+    organize(path)
+  end, { desc = 'Organize Current Note' })
+  vim.keymap.set('n', '<leader>nO', function() organize('inbox') end, { desc = 'Review Saved Inbox Notes' })
+end
+
 -- setup() replaces this entry point with Sidekick's native command.
 vim.api.nvim_create_user_command('Sidekick', function(args)
   load_sidekick()
@@ -142,36 +204,6 @@ vim.keymap.set(
   '<leader>as',
   function() load_sidekick().select({ filter = { installed = true } }) end,
   { desc = 'Select AI CLI' }
-)
-vim.keymap.set(
-  'n',
-  '<leader>ac',
-  function() load_sidekick().toggle({ name = 'codex', focus = true }) end,
-  { desc = 'Toggle Codex' }
-)
-vim.keymap.set(
-  'n',
-  '<leader>ao',
-  function() load_sidekick().toggle({ name = 'opencode', focus = true }) end,
-  { desc = 'Toggle OpenCode' }
-)
-vim.keymap.set(
-  'n',
-  '<leader>ag',
-  function() load_sidekick().toggle({ name = 'agy', focus = true }) end,
-  { desc = 'Toggle Antigravity' }
-)
-vim.keymap.set(
-  'n',
-  '<leader>ah',
-  function() load_sidekick().toggle({ name = 'hermes', focus = true }) end,
-  { desc = 'Toggle Hermes' }
-)
-vim.keymap.set(
-  'n',
-  '<leader>ad',
-  function() load_sidekick().toggle({ name = 'dst', focus = true }) end,
-  { desc = 'Toggle dst' }
 )
 vim.keymap.set(
   { 'n', 'x' },
