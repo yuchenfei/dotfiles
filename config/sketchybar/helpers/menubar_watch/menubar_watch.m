@@ -40,12 +40,13 @@ int main(void) {
   signal(SIGTERM, stop);
   signal(SIGINT, stop);
   pid_t parent = getppid();
-  bool hidden = false;
+  bool hidden = false, initialized = false;
   CGDirectDisplayID ids[16];
   CGRect displays[16];
   uint32_t count = 0;
   CFAbsoluteTime last_poll = 0, refresh_at = 0;
   while (!stopping && parent > 1 && getppid() == parent) {
+    useconds_t interval = 120000;
     @autoreleasepool {
       CGDirectDisplayID current[16];
       uint32_t n = 0;
@@ -79,22 +80,29 @@ int main(void) {
 
       // SketchyBar 2.24 rebuilds its windows when topmost is reapplied.
       // Wait for the last layout change, not each intermediate wake event.
-      if (changed) refresh_at = now + 1.5;
+      // init.lua already sets topmost on startup. Only rebuild after a
+      // subsequent layout change or wake, never on the initial snapshot.
+      if (changed && initialized) refresh_at = now + 1.5;
+      initialized = true;
       if (refresh_at && now >= refresh_at) {
-        sketchybar("--bar hidden=off topmost=window");
-        hidden = false;
-        refresh_at = 0;
+        if (sketchybar("--bar hidden=off topmost=window")) {
+          fprintf(stderr, "[menubar_watch] rebuilt bar after display change or wake\n");
+          hidden = false;
+          refresh_at = 0;
+        } else {
+          refresh_at = now + 1;
+        }
       }
 
       // hidden is global. Ignore inactive screens and transient login bars.
-      bool visible = !refresh_at && CGRectContainsPoint(strip, cursor) &&
-                     menu_visible(target);
-      if (visible != hidden) {
-        sketchybar(visible ? "--bar hidden=on" : "--bar hidden=off");
+      bool near_top = CGRectContainsPoint(strip, cursor);
+      if (near_top || hidden) interval = 40000;
+      bool visible = !refresh_at && near_top && menu_visible(target);
+      if (visible != hidden &&
+          sketchybar(visible ? "--bar hidden=on" : "--bar hidden=off"))
         hidden = visible;
-      }
     }
-    usleep(40000);
+    usleep(interval);
   }
   if (hidden) sketchybar("--bar hidden=off");
   return 0;

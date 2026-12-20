@@ -18,7 +18,9 @@ require("helpers")
 Sbar.begin_config()
 require("init")
 require("items")
-Sbar.hotload(true)
+-- Building helpers writes into the watched tree. Restart via launchd
+-- (Ctrl+Alt+Cmd+T in skhd) instead of spawning overlapping Lua loops.
+Sbar.hotload(false)
 Sbar.end_config()
 
 -- Run the event loop of the sketchybar module (without this there will be no

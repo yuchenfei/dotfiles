@@ -8,6 +8,9 @@
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
+#include <string.h>
+#include <unistd.h>
 
 typedef char *env;
 
@@ -45,16 +48,13 @@ static inline mach_port_t mach_get_bs_port() {
   snprintf(buffer, lookup_len, "git.felix.%s", name);
 
   mach_port_t port;
-  if (bootstrap_look_up(bs_port, buffer, &port) != KERN_SUCCESS)
-    return 0;
-  return port;
+  kern_return_t result = bootstrap_look_up(bs_port, buffer, &port);
+  mach_port_deallocate(task, bs_port);
+  return result == KERN_SUCCESS ? port : MACH_PORT_NULL;
 }
 
-static inline bool mach_send_message(mach_port_t port, char *message,
-                                     uint32_t len) {
-  if (!message || !port) {
-    return false;
-  }
+static inline kern_return_t mach_send_message(mach_port_t port, char *message,
+                                              uint32_t len) {
 
   struct mach_message msg = {0};
   msg.header.msgh_remote_port = port;
@@ -72,11 +72,12 @@ static inline bool mach_send_message(mach_port_t port, char *message,
   msg.descriptor.deallocate = false;
   msg.descriptor.type = MACH_MSG_OOL_DESCRIPTOR;
 
-  kern_return_t err =
-      mach_msg(&msg.header, MACH_SEND_MSG, sizeof(struct mach_message), 0,
-               MACH_PORT_NULL, MACH_MSG_TIMEOUT_NONE, MACH_PORT_NULL);
-
-  return err == KERN_SUCCESS;
+  kern_return_t err = mach_msg(&msg.header, MACH_SEND_MSG | MACH_SEND_TIMEOUT,
+                               sizeof(msg), 0, MACH_PORT_NULL, 100, MACH_PORT_NULL);
+  // A timed-out send can return the OOL payload in a new mapping.
+  if (err == MACH_SEND_TIMED_OUT && msg.descriptor.address != message)
+    vm_deallocate(mach_task_self(), (vm_address_t)msg.descriptor.address, len);
+  return err;
 }
 
 static inline uint32_t format_message(char *message, char *formatted_message) {
@@ -103,19 +104,28 @@ static inline uint32_t format_message(char *message, char *formatted_message) {
   return caret + 1;
 }
 
-static inline void sketchybar(char *message) {
+static inline bool sketchybar(char *message) {
   char formatted_message[strlen(message) + 2];
   uint32_t length = format_message(message, formatted_message);
-  if (!length)
-    return;
-
-  if (!g_mach_port)
-    g_mach_port = mach_get_bs_port();
-  if (!mach_send_message(g_mach_port, formatted_message, length)) {
-    g_mach_port = mach_get_bs_port();
-    if (!mach_send_message(g_mach_port, formatted_message, length)) {
-      // No sketchybar instance running, exit.
-      exit(0);
+  static bool failed;
+  for (int attempt = 0; attempt < 2; ++attempt) {
+    if (!g_mach_port)
+      g_mach_port = mach_get_bs_port();
+    if (!g_mach_port)
+      break;
+    kern_return_t err = mach_send_message(g_mach_port, formatted_message, length);
+    if (err == KERN_SUCCESS) {
+      failed = false;
+      return true;
     }
+    // A full queue is transient. Keep the port and retry on the next tick.
+    if (err == MACH_SEND_TIMED_OUT)
+      break;
+    mach_port_deallocate(mach_task_self(), g_mach_port);
+    g_mach_port = MACH_PORT_NULL;
   }
+  if (!failed)
+    fprintf(stderr, "[sketchybar:%d] IPC unavailable or timed out; will retry\n", getpid());
+  failed = true;
+  return false;
 }

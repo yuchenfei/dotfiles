@@ -15,10 +15,13 @@ int main(int argc, char **argv) {
   // Setup the event in sketchybar
   char event_message[512];
   snprintf(event_message, 512, "--add event '%s'", argv[1]);
-  sketchybar(event_message);
+  pid_t parent = getppid();
+  bool registered = false;
 
   char trigger_message[512];
-  for (;;) {
+  while (parent > 1 && getppid() == parent) {
+    if (!registered)
+      registered = sketchybar(event_message);
     // Acquire new info
     cpu_update(&cpu);
 
@@ -28,7 +31,8 @@ int main(int argc, char **argv) {
              argv[1], cpu.user_load, cpu.sys_load, cpu.total_load);
 
     // Trigger the event
-    sketchybar(trigger_message);
+    if (registered)
+      sketchybar(trigger_message);
 
     // Wait
     usleep(update_freq * 1000000);

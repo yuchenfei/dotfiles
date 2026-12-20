@@ -14,12 +14,15 @@ int main(int argc, char **argv) {
   // Setup the event in sketchybar
   char event_message[512];
   snprintf(event_message, 512, "--add event '%s'", argv[2]);
-  sketchybar(event_message);
+  pid_t parent = getppid();
+  bool registered = false;
 
   struct network network;
   network_init(&network, argv[1]);
   char trigger_message[512];
-  for (;;) {
+  while (parent > 1 && getppid() == parent) {
+    if (!registered)
+      registered = sketchybar(event_message);
     // Acquire new info
     network_update(&network);
 
@@ -30,7 +33,8 @@ int main(int argc, char **argv) {
              unit_str[network.down_unit]);
 
     // Trigger the event
-    sketchybar(trigger_message);
+    if (registered)
+      sketchybar(trigger_message);
 
     // Wait
     usleep(update_freq * 1000000);
