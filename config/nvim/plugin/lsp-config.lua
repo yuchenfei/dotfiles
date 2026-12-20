@@ -23,7 +23,12 @@ local servers = {
   tsgo = {},
   biome = {},
   -- Markdown
-  marksman = {},
+  marksman = {
+    root_dir = function(buf, on_dir)
+      if vim.lsp.is_enabled('iwes') and vim.fs.root(buf, '.iwe') then return end
+      on_dir(vim.fs.root(buf, { '.marksman.toml', '.git' }))
+    end,
+  },
   -- Toml
   taplo = {},
   -- Rust

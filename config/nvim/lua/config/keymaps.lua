@@ -17,6 +17,8 @@ end
 -- ╰─────────────────────────────────────────────────────────╯
 -- See `:help vim.keymap.set()`
 
+map('<leader>w', '<cmd>write<cr>', 'Save File')
+
 -- better up/down
 map('j', "v:count == 0 ? 'gj' : 'j'", 'Down', { mode = { 'n', 'x', 'v' }, expr = true, silent = true })
 map('k', "v:count == 0 ? 'gk' : 'k'", 'Up', { mode = { 'n', 'x', 'v' }, expr = true, silent = true })
@@ -110,7 +112,7 @@ if not vim.g.nvim_lite then
 end
 
 -- Other
-map('<leader>n', function() Snacks.picker.notifications() end, 'Notification History')
+map('<leader>uN', function() Snacks.picker.notifications() end, 'Notification History')
 map('<leader>un', function() Snacks.notifier.hide() end, 'Dismiss All Notifications')
 map('<c-/>', function() Snacks.terminal() end, 'Toggle Terminal', { mode = { 'n', 't' } })
 -- tmux usually interprets Ctrl-/ as Ctrl-_

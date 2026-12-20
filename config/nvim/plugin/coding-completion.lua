@@ -46,7 +46,7 @@ local opts = {
     default = { 'lsp', 'path', 'snippets', 'buffer' },
     per_filetype = {
       text = { 'dictionary' },
-      markdown = { 'thesaurus' },
+      markdown = { inherit_defaults = true, 'thesaurus' },
       lua = { inherit_defaults = true, 'lazydev' },
     },
     providers = {

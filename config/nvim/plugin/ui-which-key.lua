@@ -23,6 +23,10 @@ local opts = {
   },
 }
 
+if not vim.g.nvim_lite and vim.fn.executable('iwes') == 1 then
+  table.insert(opts.spec[1], { '<leader>n', group = 'Notes' })
+end
+
 if vim.g.nvim_lite then
   local group = { mode = opts.spec[1].mode }
   for _, item in ipairs(opts.spec[1]) do

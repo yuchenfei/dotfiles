@@ -37,7 +37,37 @@ local opts = {
   sign = { enabled = false }, -- Turn off sign rendering
 }
 
-local function render_markdown_setup()
+local function disable_image_keys(event)
+  -- Leave attachment placement undecided; smart image paste is off by default.
+  for _, mode in ipairs({ 'n', 'x' }) do
+    for _, key in ipairs({ '<leader>mp', '<leader>mP' }) do
+      local map = vim.fn.maparg(key, mode, false, true)
+      if map.buffer == 1 and vim.startswith(map.desc or '', 'markwright:') then
+        vim.keymap.del(mode, key, { buffer = event.buf })
+      end
+    end
+  end
+end
+
+local function markdown_setup(event)
+  vim.pack.add({ 'https://github.com/edieguez/markwright' })
+  require('markwright').setup({
+    follow = { key = '' }, -- keep gx
+    nav = { next = '', prev = '', outline = false }, -- Snacks references and Aerial
+    lists = { done_date = false },
+    diagnostics = { enabled = false }, -- iwes / Marksman
+    toc = { update_on_save = false },
+    usage = { enabled = false },
+  })
+
+  -- setup() attaches the first buffer immediately; run after its FileType hook thereafter.
+  disable_image_keys(event)
+  vim.api.nvim_create_autocmd('FileType', {
+    group = 'markdown-setup',
+    pattern = 'markdown',
+    callback = disable_image_keys,
+  })
+
   vim.pack.add({ 'https://github.com/MeanderingProgrammer/render-markdown.nvim' })
 
   require('render-markdown').setup(opts)
@@ -50,8 +80,8 @@ local function render_markdown_setup()
 end
 
 vim.api.nvim_create_autocmd('FileType', {
-  group = vim.api.nvim_create_augroup('render-markdown-setup', { clear = true }),
+  group = vim.api.nvim_create_augroup('markdown-setup', { clear = true }),
   pattern = { 'markdown' },
   once = true,
-  callback = render_markdown_setup,
+  callback = markdown_setup,
 })
