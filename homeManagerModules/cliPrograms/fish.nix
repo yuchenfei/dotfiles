@@ -35,6 +35,7 @@ in
       enable = true;
 
       shellAbbrs = {
+        pi-local = "pi --agent-dir ~/.pi/agent-local";
         pir = "pi -e npm:pi-repl-mode --repl-mode only";
         pirp = "pi -e npm:pi-repl-mode --repl-mode pure";
         nix-system-clean = "nix-wipe && nix-clean && nix-optimise";
