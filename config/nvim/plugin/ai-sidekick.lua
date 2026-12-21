@@ -190,7 +190,7 @@ if vim.fn.executable('iwes') == 1 then
   vim.keymap.set('n', '<leader>no', function()
     local file = vim.api.nvim_buf_get_name(0)
     local path = vim.fs.relpath(home, file)
-    if not path or not path:match('^[%w_/-]+%.md$') or vim.bo.buftype ~= '' or path == 'AGENTS.md' then
+    if not path or not path:match('^[%w_ /\128-\255-]+%.md$') or vim.bo.buftype ~= '' or path == 'AGENTS.md' then
       return vim.notify('Open a Markdown note in ~/Knowledge first', vim.log.levels.WARN)
     end
     if vim.fn.search([[\S]], 'cnw') == 0 then

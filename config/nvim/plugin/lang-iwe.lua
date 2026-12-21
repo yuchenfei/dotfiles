@@ -53,6 +53,38 @@ notes('N', function()
   end)
 end, 'New Named Note')
 
+local function note_tree()
+  local result = vim.system({ 'iwe', 'tree', '-f', 'json' }, { cwd = home, text = true }):wait(3000)
+  if result.code ~= 0 then return vim.notify('iwe tree failed: ' .. result.stderr, vim.log.levels.ERROR) end
+  local items = {}
+  local function add(nodes, parent)
+    for i, node in ipairs(nodes) do
+      local item = {
+        text = node.title ~= '' and node.title or node.key,
+        file = home .. '/' .. node.key .. '.md',
+        parent = parent,
+        last = i == #nodes,
+      }
+      items[#items + 1] = item
+      add(node.children, item)
+    end
+  end
+  add(vim.json.decode(result.stdout))
+  Snacks.picker({
+    title = 'Note Tree',
+    items = items,
+    layout = { preset = 'default', reverse = false },
+    format = function(item, picker)
+      if picker.input.filter.pattern ~= '' then
+        return { { item.text }, { item.parent and '  ←  ' .. item.parent.text or '', 'Comment' } }
+      end
+      local row = Snacks.picker.format.tree(item, picker)
+      row[#row + 1] = { item.text, item.parent and 'Normal' or 'Title' }
+      return row
+    end,
+  })
+end
+
 vim.api.nvim_create_autocmd('LspAttach', {
   group = vim.api.nvim_create_augroup('iwe-mappings', { clear = true }),
   callback = function(event)
@@ -62,8 +94,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
       vim.keymap.set(mode or 'n', '<leader>n' .. key, '<Plug>(iwe-' .. plug .. ')', { buffer = event.buf, desc = desc })
     end
     map('b', 'picker-backlinks', 'Backlinks')
-    map('p', 'picker-paths', 'Note Paths')
-    map('r', 'picker-roots', 'Root Notes')
+    vim.keymap.set('n', '<leader>np', note_tree, { buffer = event.buf, desc = 'Note Tree' })
     map('l', 'lsp-link', 'Link Selection', 'x')
   end,
 })
