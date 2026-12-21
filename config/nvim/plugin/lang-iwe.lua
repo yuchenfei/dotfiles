@@ -12,7 +12,7 @@ local home = vim.fn.expand('~/Knowledge')
 local function notes(key, action, desc) vim.keymap.set('n', '<leader>n' .. key, action, { desc = desc }) end
 
 notes('h', function() vim.cmd.edit(home .. '/README.md') end, 'Notebook Home')
-notes('f', function() Snacks.picker.files({ cwd = home, ft = 'md' }) end, 'Find Notes')
+notes('f', function() Snacks.picker.files({ cwd = home, ft = 'md', hidden = false }) end, 'Find Notes')
 notes('g', function() Snacks.picker.grep({ cwd = home, ft = 'md' }) end, 'Grep Notes')
 local function capture(lines)
   local base = home .. '/inbox/' .. os.date('%Y%m%d%H%M%S')
