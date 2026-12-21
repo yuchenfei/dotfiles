@@ -164,7 +164,7 @@ if vim.fn.executable('iwes') == 1 then
   local function organize(target)
     local cli = load_sidekick()
     local state = require('sidekick.cli.state')
-    local msg = '/organize ' .. target
+    local msg = require('util.notes').request(target)
     local existing = state.get({ name = 'pi-notes', attached = true })
     if #existing == 1 and existing[1].terminal then
       -- Sidekick wraps submit in bracketed paste, which Pi reads as a newline.
