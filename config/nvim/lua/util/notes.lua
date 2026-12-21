@@ -4,6 +4,23 @@ local root = vim.fn.expand('~/Knowledge')
 -- Cancelled/read-only proposals never call back. Bound outstanding requests.
 local pending = {}
 local serial = 0
+local alias
+
+-- Share one socket alias across requests, including those sent to a reused Pi session.
+local function callback(socket)
+  if alias then return alias end
+  local dir = vim.fn.expand('~/.cache/nvim-notes')
+  local key = vim.fn.sha256(socket .. vim.uv.hrtime()):sub(1, 8)
+  local path = dir .. '/' .. key
+  local ok = pcall(vim.fn.mkdir, dir, 'p', 448)
+  if not ok or not vim.uv.fs_symlink(socket, path) then return socket end
+  alias = key
+  api.nvim_create_autocmd('VimLeavePre', {
+    once = true,
+    callback = function() vim.uv.fs_unlink(path) end,
+  })
+  return key
+end
 
 function M.request(target)
   local msg = '/skill:organize ' .. target
@@ -15,7 +32,7 @@ function M.request(target)
   serial = serial + 1
   pending[serial - 64] = nil
   pending[serial] = target
-  return msg .. ' --nvim ' .. socket .. '#' .. serial
+  return msg .. ' --nvim ' .. callback(socket) .. '#' .. serial
 end
 
 local function note(rel)
