@@ -20,6 +20,7 @@ Build without activating unless explicitly asked to switch (run on matching plat
 
 - macOS build: `darwin-rebuild build --flake .#MAC-YCF` (activate: `sudo darwin-rebuild switch --flake .#MAC-YCF`)
 - Linux build: `nix build '.#homeConfigurations."yuchenfei@ubuntu-ycf".activationPackage'` (or `yuchenfei@Voron`; activate: `home-manager switch --flake '.#yuchenfei@ubuntu-ycf'`)
+- When changing package providers in a shared module, verify each affected host resolves to exactly one intended provider. For Homebrew, check the generated Brewfile for a single declaration of the formula.
 - Nix lint/format: `nixfmt`, `statix check`
 - Lua/TOML format: `stylua` (respect per-dir `.stylua.toml`), `taplo` (`config/yazi/.taplo.toml`)
 - Shell scripts: `bash -n scripts/macOS/<script>.sh`
