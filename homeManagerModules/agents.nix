@@ -4,4 +4,5 @@ let
 in
 {
   home.file.".agents/AGENTS.md".source = linkConfig "agents/AGENTS.md";
+  home.file.".pi/agent/AGENTS.md".source = linkConfig "agents/AGENTS.md";
 }
