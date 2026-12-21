@@ -6,6 +6,16 @@ local opts = {
   post_restore_cmds = {
     -- Forces Neovim to re-detect the filetype and attach Treesitter
     function() vim.cmd('bufdo e') end,
+    -- Startup FileType hooks can override EditorConfig after the session reload.
+    function()
+      vim.schedule(function()
+        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+          if vim.api.nvim_buf_is_loaded(buf) and type(vim.b[buf].editorconfig) == 'table' then
+            require('editorconfig').config(buf)
+          end
+        end
+      end)
+    end,
   },
 }
 
