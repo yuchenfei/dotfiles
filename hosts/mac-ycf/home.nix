@@ -59,7 +59,6 @@ in
       "$HOME/.local/bin"
       "$HOME/.bun/bin"
       "$HOME/.cargo/bin"
-      "/Applications/Obsidian.app/Contents/MacOS"
       "/Applications/Magpie.app/Contents/MacOS"
     ];
     username = "${user}";

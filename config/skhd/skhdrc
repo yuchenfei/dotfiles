@@ -122,7 +122,7 @@ alt - a : ~/.dotfiles/scripts/macOS/switch-app.sh "Google Chrome"
 alt - c : ~/.dotfiles/scripts/macOS/switch-app.sh Paseo
 alt - d : ~/.dotfiles/scripts/macOS/switch-app.sh Eudic 欧路词典
 alt - m : ~/.dotfiles/scripts/macOS/switch-app.sh Music 音乐
-alt - o : ~/.dotfiles/scripts/macOS/switch-app.sh Obsidian
+alt - o : ~/.dotfiles/scripts/macOS/knowledge.sh
 alt - x : ~/.dotfiles/scripts/macOS/switch-app.sh Rex
 
 # alt - ,

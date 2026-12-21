@@ -9,7 +9,7 @@ local HOME = os.getenv("HOME") or ""
 -- 手动目录映射（支持精确匹配与子目录前缀匹配，按路径长度降序优先）
 ---@type table<string, string>
 local DIR_MAPPINGS = {
-  ["~/Notebook"] = "notebook",
+  ["~/Knowledge"] = "knowledge",
   ["~/.dotfiles"] = "config",
 }
 

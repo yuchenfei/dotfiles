@@ -41,7 +41,7 @@ switch_tmux_session() {
 }
 
 if [[ "$SESSION" == "notes" ]]; then
-  switch_tmux_session "notes" "~/Notes/Notebook"
+  switch_tmux_session "notes" "$HOME/Knowledge"
 elif [[ "$SESSION" == "config" ]]; then
   switch_tmux_session "config" "~/.dotfiles"
 else
