@@ -12,7 +12,7 @@ local opts = {
   heading = {
     render_modes = true, -- Keep rendering while inserting
     icons = { '󰼏 ', '󰎨 ', '󰼑 ', '󰎲 ', '󰼓 ', '󰎴 ' },
-    border = true,
+    border = false,
   },
   code = {
     position = 'right',
