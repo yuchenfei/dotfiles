@@ -37,10 +37,14 @@ local opts = {
   sign = { enabled = false }, -- Turn off sign rendering
 }
 
-local function disable_image_keys(event)
-  -- Leave attachment placement undecided; smart image paste is off by default.
+local knowledge = vim.fn.expand('~/Knowledge/')
+local function in_knowledge(buf) return vim.startswith(vim.api.nvim_buf_get_name(buf), knowledge) end
+
+local function configure_image_keys(event)
+  -- Markwright's rename updates only one buffer, not other notes sharing the image.
+  local keys = in_knowledge(event.buf) and { '<leader>mP' } or { '<leader>mp', '<leader>mP' }
   for _, mode in ipairs({ 'n', 'x' }) do
-    for _, key in ipairs({ '<leader>mp', '<leader>mP' }) do
+    for _, key in ipairs(keys) do
       local map = vim.fn.maparg(key, mode, false, true)
       if map.buffer == 1 and vim.startswith(map.desc or '', 'markwright:') then
         vim.keymap.del(mode, key, { buffer = event.buf })
@@ -54,6 +58,12 @@ local function markdown_setup(event)
   require('markwright').setup({
     follow = { key = '' }, -- keep gx
     nav = { next = '', prev = '', outline = false }, -- Snacks references and Aerial
+    images = {
+      dir = function(buf) return in_knowledge(buf) and (knowledge .. 'assets/notes') or 'assets' end,
+      name = 'paste-%Y%m%d-%H%M%S',
+      prompt_name = false,
+      alt = 'empty',
+    },
     lists = { done_date = false },
     diagnostics = { enabled = false }, -- iwes / Marksman
     toc = { update_on_save = false },
@@ -61,11 +71,11 @@ local function markdown_setup(event)
   })
 
   -- setup() attaches the first buffer immediately; run after its FileType hook thereafter.
-  disable_image_keys(event)
+  configure_image_keys(event)
   vim.api.nvim_create_autocmd('FileType', {
     group = 'markdown-setup',
     pattern = 'markdown',
-    callback = disable_image_keys,
+    callback = configure_image_keys,
   })
 
   vim.pack.add({ 'https://github.com/MeanderingProgrammer/render-markdown.nvim' })

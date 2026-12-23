@@ -26,6 +26,7 @@ in
   home = {
     packages = with pkgs; [
       # Media tools
+      oxipng
       pngpaste
 
       # Battery management
