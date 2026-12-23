@@ -1,11 +1,15 @@
 { config, ... }:
+let
+  rex = "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex";
+  launchdPath = "/run/current-system/sw/bin:/etc/profiles/per-user/${config.home.username}/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+in
 {
   # Keep Rex server listening on the host Tailscale/Headscale tailnet (:7297)
   launchd.agents.rex-server = {
     enable = true;
     config = {
       ProgramArguments = [
-        "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+        rex
         "server"
         "run"
         "--listen"
@@ -34,9 +38,7 @@
       ThrottleInterval = 5;
       StandardOutPath = "${config.home.homeDirectory}/Library/Logs/rex-server.log";
       StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/rex-server.log";
-      EnvironmentVariables = {
-        PATH = "/run/current-system/sw/bin:/etc/profiles/per-user/${config.home.username}/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
-      };
+      EnvironmentVariables.PATH = launchdPath;
     };
   };
 
@@ -45,7 +47,7 @@
     enable = true;
     config = {
       ProgramArguments = [
-        "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+        rex
         "do"
         "--all"
         "--autostart=false"
@@ -58,7 +60,7 @@
       StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/rex-auto-session-name.log";
       EnvironmentVariables = {
         HOME = config.home.homeDirectory;
-        PATH = "/run/current-system/sw/bin:/etc/profiles/per-user/${config.home.username}/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+        PATH = launchdPath;
       };
     };
   };
