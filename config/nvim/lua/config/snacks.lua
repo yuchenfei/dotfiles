@@ -34,22 +34,16 @@ local opts = {
     },
   },
   explorer = { enabled = true },
-  indent = {
+  image = {
     enabled = true,
-    indent = {
-      hl = {
-        'SnacksIndent1',
-        'SnacksIndent2',
-        'SnacksIndent3',
-        'SnacksIndent4',
-        'SnacksIndent5',
-        'SnacksIndent6',
-        'SnacksIndent7',
-        'SnacksIndent8',
-      },
+    doc = {
+      inline = true,
+      max_width = 80,
+      max_height = 30,
     },
-    scope = { char = '┊' },
+    math = { enabled = false },
   },
+  indent = { enabled = false }, -- handled by indent-blankline.nvim
   input = { enabled = true }, -- not for cmdline
   notifier = { enabled = true },
   picker = {
@@ -78,8 +72,10 @@ local opts = {
 if vim.g.nvim_lite then
   opts.dashboard.enabled = false
   opts.scroll.enabled = false
-  opts.indent.enabled = false
 end
+
+-- Rex supports Kitty Unicode placeholders but isn't detected by Snacks.
+if vim.env.REX_BLOCK and not vim.env.SNACKS_GHOSTTY then vim.env.SNACKS_GHOSTTY = 'true' end
 
 require('snacks').setup(opts)
 
@@ -88,8 +84,3 @@ require('snacks').setup(opts)
 Snacks.toggle.line_number():map('<leader>tl')
 Snacks.toggle.option('relativenumber', { name = 'Relative Number' }):map('<leader>tL')
 Snacks.toggle.option('wrap', { name = 'Wrap' }):map('<leader>tw')
-
-vim.api.nvim_create_autocmd('FileType', {
-  pattern = { 'snacks_picker_preview' },
-  callback = function() vim.b.snacks_indent = false end,
-})

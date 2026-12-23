@@ -83,7 +83,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
     map('gy', function() Snacks.picker.lsp_type_definitions() end, 'Goto T[y]pe Definition')
     map('<leader>la', vim.lsp.buf.code_action, 'Code Action')
     map('<leader>lc', vim.lsp.codelens.run, 'Run Codelens')
-    map('<leader>lf', vim.lsp.buf.format, 'Format')
+    if vim.g.nvim_lite then map('<leader>lf', vim.lsp.buf.format, 'Format') end
     map('<leader>li', function() Snacks.picker.lsp_config() end, 'Lsp Info')
     map('<leader>lr', vim.lsp.buf.rename, 'Rename')
     map('<leader>ls', function() Snacks.picker.lsp_symbols() end, 'LSP Symbols')

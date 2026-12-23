@@ -34,6 +34,10 @@
       "rev": "06bb771690bc9df0763d14769b779062d8f12bc5",
       "src": "https://github.com/LudoPinelli/comment-box.nvim"
     },
+    "conform.nvim": {
+      "rev": "d016443b1275c990cb7b278777e1129ee403191f",
+      "src": "https://github.com/stevearc/conform.nvim"
+    },
     "crates.nvim": {
       "rev": "7039bc1d130e424232a7aa64ceddb170a154ff5b",
       "src": "https://github.com/saecki/crates.nvim"
@@ -49,6 +53,10 @@
     "gitsigns.nvim": {
       "rev": "af9d944f1975414b5642cc189fb80af65f04d547",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
+    },
+    "indent-blankline.nvim": {
+      "rev": "241f445e6b6e71880a5c535d450e36d9e85c9f61",
+      "src": "https://github.com/lukas-reineke/indent-blankline.nvim"
     },
     "iwe.nvim": {
       "rev": "faae5eb45cf41df48784e0c14a8035a83cde0283",
