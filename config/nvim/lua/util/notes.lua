@@ -22,7 +22,7 @@ local function callback(socket)
   return key
 end
 
-function M.request(target)
+function M.request(target, selected)
   local msg = '/skill:organize ' .. target
   local socket = vim.v.servername
   if not socket:match('^/[%w_./%-]+$') then
@@ -31,7 +31,7 @@ function M.request(target)
   end
   serial = serial + 1
   pending[serial - 64] = nil
-  pending[serial] = target
+  pending[serial] = selected or target
   return msg .. ' --nvim ' .. callback(socket) .. '#' .. serial
 end
 
@@ -82,7 +82,8 @@ function M.apply(id, changes)
     assert(vim.uv.fs_realpath(dest) == dest and vim.fn.filereadable(dest) == 1, 'Missing or external note: ' .. dest)
     refresh[dest] = true
     if from then
-      assert(from == target or (target == 'inbox' and from:match('^inbox/[^/]+%.md$')), 'Unexpected source')
+      local selected = type(target) == 'table' and vim.tbl_contains(target, from)
+      assert(selected or from == target or (target == 'inbox' and from:match('^inbox/[^/]+%.md$')), 'Unexpected source')
       local old = note(from)
       local stat, _, code = vim.uv.fs_lstat(old)
       assert(not stat and code == 'ENOENT', 'Source not removed: ' .. old)

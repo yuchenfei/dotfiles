@@ -42,14 +42,7 @@ local function load_sidekick()
         opencode = {}, -- Use Sidekick's built-in OpenCode configuration.
         pi = {
           cmd = { pi },
-          is_proc = function(_, proc)
-            return not proc.cmd:find(' pi-notes ', 1, true) and vim.regex([[\<pi\>]]):match_str(proc.cmd) ~= nil
-          end,
-        },
-        ['pi-notes'] = {
-          -- Keep a distinct parent process so Rex can identify the notebook session.
-          cmd = { 'sh', '-c', 'cd "$HOME/Knowledge" && "$@"; exit $?', 'pi-notes', pi },
-          is_proc = function(_, proc) return proc.cmd:find(' pi-notes ', 1, true) ~= nil end,
+          is_proc = '\\<pi\\>',
         },
         agy = {
           cmd = { agy },
@@ -94,7 +87,7 @@ local function load_sidekick()
 
     -- Sidekick appends a trailing newline to send(); raw `rex send` turns it into Enter.
     -- Use Rex's paste event (respects bracketed paste) and strip the trailing newline.
-    function rex_backend:send(text)
+    function rex_backend:send(text, submit)
       if type(text) ~= 'string' or text == '' then return end
       local body = #text > 1 and text:gsub('\r?\n$', '') or text
       local function paste()
@@ -102,7 +95,8 @@ local function load_sidekick()
           block_id = self.rex_block_id,
           event = { type = 'paste', payload = { text = body } },
         })
-        Util.exec({ 'rex', 'api', 'call', '-s', vim.env.REX_BLOCK, 'block.event', payload })
+        local ok = Util.exec({ 'rex', 'api', 'call', '-s', vim.env.REX_BLOCK, 'block.event', payload })
+        if ok and submit then self:submit() end
       end
       if self.tool.mux_focus then
         local focus_payload = vim.json.encode({
@@ -128,6 +122,11 @@ local function load_sidekick()
         mode = mode,
       })
       vim.system({ 'rex', '-s', vim.env.REX_BLOCK, 'do', '-b', vim.env.REX_BLOCK, 'toggle_sidekick', '--args', payload })
+    end
+
+    function rex_backend:organize(command)
+      rex_toggle_block(self.rex_block_id, 'show', true)
+      self:send(command, true)
     end
 
     sidekick_cli.toggle = function(opts)
@@ -161,33 +160,38 @@ vim.keymap.set('n', '<leader>ai', function() load_sidekick().toggle({ name = 'pi
 
 if vim.fn.executable('iwes') == 1 then
   local home = vim.fn.expand('~/Knowledge')
-  local function organize(target)
-    local cli = load_sidekick()
+  local function organize(target, selected)
+    load_sidekick()
     local state = require('sidekick.cli.state')
-    local msg = require('util.notes').request(target)
-    local existing = state.get({ name = 'pi-notes', attached = true })
-    if #existing == 1 and existing[1].terminal then
-      -- Sidekick wraps submit in bracketed paste, which Pi reads as a newline.
+    local existing = state.get({ name = 'pi', attached = true })
+    if #existing > 1 then
+      return vim.notify('Multiple Pi sessions attached; detach the others first', vim.log.levels.WARN)
+    end
+
+    local msg = require('util.notes').request(target, selected)
+    if existing[1] then
+      local command = msg:gsub('^/skill:organize ', '/new-organize ')
       local term = existing[1].terminal
-      term:show()
-      term:focus()
-      vim.api.nvim_chan_send(term.job, '\27[200~' .. msg .. '\27[201~\r')
-      return
-    elseif #existing > 0 then
-      cli.send({ name = 'pi-notes', msg = msg, submit = true, focus = true })
+      if term then
+        term:show()
+        term:focus()
+        vim.api.nvim_chan_send(term.job, '\\27[200~' .. command .. '\\27[201~\\r')
+      else
+        existing[1].session:organize(command)
+      end
       return
     end
 
-    -- Pass the initial request as argv, never paste into Pi's startup/trust dialog.
+    -- A fresh Pi already has an empty session. Avoid pasting into startup dialogs.
     local session = require('sidekick.cli.session')
     session.setup()
-    local tool = require('sidekick.config').get_tool('pi-notes')
+    local tool = require('sidekick.config').get_tool('pi')
     table.insert(tool.cmd, msg)
-    local instance = session.new({ tool = tool, cwd = home })
+    local instance = session.new({ tool = tool })
     state.attach(state.get_state(instance), { show = true, focus = true })
   end
 
-  vim.keymap.set('n', '<leader>no', function()
+  local function organize_current(range)
     local file = vim.api.nvim_buf_get_name(0)
     local path = vim.fs.relpath(home, file)
     if not path or not path:match('^[%w_ /\128-\255-]+%.md$') or vim.bo.buftype ~= '' or path == 'AGENTS.md' then
@@ -201,8 +205,25 @@ if vim.fn.executable('iwes') == 1 then
     if not real or not vim.fs.relpath(home, real) or vim.bo.modified then
       return vim.notify('Cannot organize an unsaved or external file', vim.log.levels.WARN)
     end
-    organize(path)
-  end, { desc = 'Organize Current Note' })
+    if not range then return organize(path) end
+
+    local target = '--selection ' .. path .. ' ' .. range
+    local script = home .. '/.skills/organize/scripts/targets.py'
+    local result = vim.system({ 'python3', '-B', script, target }, { text = true }):wait(5000)
+    if result.code ~= 0 then
+      local err = vim.trim(result.stderr or '')
+      return vim.notify(err ~= '' and err or 'Cannot read selection', vim.log.levels.WARN)
+    end
+    local selection = vim.json.decode(result.stdout)
+    organize(target .. ' @' .. selection.digest, selection.notes)
+  end
+
+  vim.keymap.set('n', '<leader>no', function() organize_current() end, { desc = 'Organize Current Note' })
+  vim.keymap.set('x', '<leader>no', function()
+    local a, b = vim.fn.line('v'), vim.fn.line('.')
+    vim.cmd('normal! ' .. vim.keycode('<Esc>'))
+    organize_current(('%d:%d'):format(math.min(a, b), math.max(a, b)))
+  end, { desc = 'Organize Links on Selected Lines' })
   vim.keymap.set('n', '<leader>nO', function() organize('inbox') end, { desc = 'Review Saved Inbox Notes' })
 end
 
