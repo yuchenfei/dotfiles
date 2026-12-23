@@ -1,7 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-export PATH="$HOME/.local/bin:$HOME/.bun/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+# skhd does not load shell startup files; jq comes from the Nix profile.
+export PATH="/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 rex="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
 root="$HOME/Knowledge"
 [[ -f "$root/README.md" ]] || exit 1
@@ -24,7 +25,6 @@ done
 session=$("$rex" ls --json | jq -r 'first(.sessions[] |
   select((.label // "" | ascii_downcase) == "knowledge") | .session_id) // empty')
 if [[ -z "$session" ]]; then
-  # Rex's non-interactive shell may lack the Home Manager and Homebrew paths.
-  session=$("$rex" new knowledge --cwd "$root" --json --shell=none -- /usr/bin/env "PATH=$PATH" nvim README.md | jq -er '.session_id')
+  session=$("$rex" new knowledge --cwd "$root" --json -- nvim README.md | jq -er '.session_id')
 fi
 "$rex" -C "$client" do session.select session_id="$session"

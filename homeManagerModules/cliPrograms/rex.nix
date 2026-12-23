@@ -19,7 +19,12 @@ in
 
   programs = {
     zsh = lib.mkIf isDarwin {
-      initContent = lib.mkBefore rexPathInit;
+      # Rex command panes use a non-interactive login shell.
+      envExtra = ''
+        if [[ -n "''${REX_BIN_DIR-}" ]]; then
+          path=("$REX_BIN_DIR" "''${path[@]:#$REX_BIN_DIR}")
+        fi
+      '';
     };
 
     bash = lib.mkIf isLinux {

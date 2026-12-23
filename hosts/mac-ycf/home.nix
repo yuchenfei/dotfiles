@@ -66,7 +66,16 @@ in
     stateVersion = "25.05";
   };
 
-  programs.btop.enable = true;
+  # Interactive shells already run brew shellenv. Keep Nix first for commands.
+  programs = {
+    zsh.envExtra = ''
+      if [[ ! -o interactive ]]; then
+        [[ :$PATH: == *:/opt/homebrew/bin:* ]] || path+=(/opt/homebrew/bin)
+        [[ :$PATH: == *:/opt/homebrew/sbin:* ]] || path+=(/opt/homebrew/sbin)
+      fi
+    '';
+    btop.enable = true;
+  };
 
   xdg.configFile =
     lib.genAttrs
