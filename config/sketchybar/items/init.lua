@@ -44,6 +44,16 @@ Sbar.add("bracket", "rex_agents.bracket", {
   background = capsule_bg,
 })
 
+add_spacer("ai_quota.space", "q")
+require("items.ai_quota")
+
+Sbar.add("bracket", "ai_quota.bracket", {
+  "ai_quota.codex",
+  "ai_quota.agy",
+}, {
+  background = capsule_bg,
+})
+
 add_spacer("notch_right.space", "e", half_gap)
 require("items.media")
 

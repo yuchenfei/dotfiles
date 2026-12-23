@@ -105,4 +105,14 @@ return {
     show_idle = true,
     status_icon_size = 15.0,
   },
+
+  ai_quota = {
+    url = "http://127.0.0.1:3425/v1/magpie/quotas?kept=1&holds=0",
+    refresh_url = "http://127.0.0.1:3425/v1/magpie/quotas/refresh?provider=",
+    update_freq = 60,
+    refresh_freq = 180,
+    warn = 25,
+    critical = 10,
+    stale_minutes = 30,
+  },
 }
