@@ -382,20 +382,73 @@ local AGENT_STATE_RANK = {
   idle = 5,
 }
 
+local AGENT_RECORD_RANK = {
+  blocked = 1,
+  working = 2,
+  error = 3,
+  done = 4,
+  idle = 5,
+}
+
+local function normalize_agent_state(state)
+  return AGENT_STATE_RANK[state] and state or "idle"
+end
+
+local function is_newer_record(a, b)
+  local ta = type(a.updated_at) == "string" and a.updated_at or ""
+  local tb = type(b.updated_at) == "string" and b.updated_at or ""
+  if ta ~= tb then
+    return ta > tb
+  end
+  return (a.id or "") < (b.id or "")
+end
+
 local function block_agent_rank(records)
-  local best_rank = nil
-  local best_state = nil
-  local best_app = nil
+  local root = nil
+  local blocked_child = nil
+  local working_child = nil
   for _, rec in ipairs(records) do
-    local state = rec.state or "idle"
-    local rank = AGENT_STATE_RANK[state] or 5
-    if not best_rank or rank < best_rank then
-      best_rank = rank
-      best_state = state
-      best_app = rec.effective_app or rec.app
+    local id = rec.id or ""
+    local state = normalize_agent_state(rec.state)
+    if id == "" then
+      root = rec
+    elseif state == "blocked" and (not blocked_child or is_newer_record(rec, blocked_child)) then
+      blocked_child = rec
+    elseif state == "working" and (not working_child or is_newer_record(rec, working_child)) then
+      working_child = rec
     end
   end
-  return best_rank, best_state, best_app
+
+  local chosen = nil
+  if root then
+    local root_state = normalize_agent_state(root.state)
+    if root_state == "blocked" then
+      chosen = root
+    elseif blocked_child then
+      chosen = blocked_child
+    elseif root_state == "working" then
+      chosen = root
+    elseif working_child then
+      chosen = working_child
+    else
+      chosen = root
+    end
+  else
+    local best_rec_rank = nil
+    for _, rec in ipairs(records) do
+      local rec_rank = AGENT_RECORD_RANK[normalize_agent_state(rec.state)] or 5
+      if not best_rec_rank or rec_rank < best_rec_rank or (rec_rank == best_rec_rank and is_newer_record(rec, chosen)) then
+        best_rec_rank = rec_rank
+        chosen = rec
+      end
+    end
+  end
+
+  if not chosen then
+    return nil, nil, nil
+  end
+  local state = normalize_agent_state(chosen.state)
+  return AGENT_STATE_RANK[state], state, chosen.effective_app or chosen.app
 end
 
 local function list_agent_blocks(current_block_id)

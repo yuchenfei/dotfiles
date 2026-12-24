@@ -4,11 +4,21 @@
 local STATE_FILE = os.getenv("REX_AGENTS_STATE_FILE") or "/tmp/rex-agents.tsv"
 local TMP_FILE = STATE_FILE .. ".tmp"
 
+-- Cross-block display / sort priority (attention-needing panes first).
 local STATE_RANK = {
   blocked = 1,
   error = 2,
   done = 3,
   working = 4,
+  idle = 5,
+}
+
+-- Intra-block fallback priority when no root record exists: active states beat terminal ones.
+local RECORD_RANK = {
+  blocked = 1,
+  working = 2,
+  error = 3,
+  done = 4,
   idle = 5,
 }
 
@@ -23,18 +33,66 @@ local function sanitize(s)
   return (s:gsub("[\t\r\n]+", " "):gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
+local function normalize_state(state)
+  return STATE_RANK[state] and state or "idle"
+end
+
+local function is_newer(a, b)
+  local ta = type(a.updated_at) == "string" and a.updated_at or ""
+  local tb = type(b.updated_at) == "string" and b.updated_at or ""
+  if ta ~= tb then
+    return ta > tb
+  end
+  return (a.id or "") < (b.id or "")
+end
+
+local function pick_latest_by_state(records, target_state)
+  local chosen = nil
+  for _, rec in pairs(records) do
+    if normalize_state(rec.state) == target_state then
+      if not chosen or is_newer(rec, chosen) then
+        chosen = rec
+      end
+    end
+  end
+  return chosen
+end
+
 local function best_record(records)
-  local best_rank = nil
+  local root = records[""]
+  if root then
+    local root_state = normalize_state(root.state)
+    if root_state == "blocked" then
+      return STATE_RANK.blocked, root
+    end
+    local blocked_child = pick_latest_by_state(records, "blocked")
+    if blocked_child then
+      return STATE_RANK.blocked, blocked_child
+    end
+    if root_state == "working" then
+      return STATE_RANK.working, root
+    end
+    local working_child = pick_latest_by_state(records, "working")
+    if working_child then
+      return STATE_RANK.working, working_child
+    end
+    return STATE_RANK[root_state], root
+  end
+
+  local best_rec_rank = nil
   local best = nil
   for _, rec in pairs(records) do
-    local state = rec.state or "idle"
-    local rank = STATE_RANK[state] or 5
-    if not best_rank or rank < best_rank then
-      best_rank = rank
+    local state = normalize_state(rec.state)
+    local rec_rank = RECORD_RANK[state] or 5
+    if not best_rec_rank or rec_rank < best_rec_rank or (rec_rank == best_rec_rank and is_newer(rec, best)) then
+      best_rec_rank = rec_rank
       best = rec
     end
   end
-  return best_rank, best
+  if not best then
+    return nil, nil
+  end
+  return STATE_RANK[normalize_state(best.state)], best
 end
 
 local function find_block_meta(sid, bid)
